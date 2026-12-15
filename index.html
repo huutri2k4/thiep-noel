@@ -553,6 +553,7 @@
     const typedCharacters = Array.from(invitation.querySelectorAll(".typed-character"));
     let typewriterStartTimer;
     let typewriterTimer;
+    let typewriterCompletionTimer;
     const treeBuildStartedAt = performance.now();
     const foliageColors = ["#075332", "#0c7046", "#138251", "#20a06a", "#35b77a", "#5cd88a", "#8aefaa"];
     const leafParticles = Array.from({ length: 3600 }, (_, index) => {
@@ -1427,14 +1428,11 @@
     function stopCardTypewriter() {
       window.clearTimeout(typewriterStartTimer);
       window.clearInterval(typewriterTimer);
+      window.clearTimeout(typewriterCompletionTimer);
     }
 
     function startCardTypewriter() {
       stopCardTypewriter();
-      if (isSmallScreen) {
-        typedCharacters.forEach((character) => { character.style.opacity = "1"; });
-        return;
-      }
       typedCharacters.forEach((character) => { character.style.opacity = "0"; });
       typewriterStartTimer = window.setTimeout(() => {
         let nextCharacter = 0;
@@ -1446,6 +1444,10 @@
           typedCharacters[nextCharacter].style.opacity = "1";
           nextCharacter++;
         }, typewriterSpeedMs);
+        typewriterCompletionTimer = window.setTimeout(() => {
+          typedCharacters.forEach((character) => { character.style.opacity = "1"; });
+          window.clearInterval(typewriterTimer);
+        }, typewriterSpeedMs * typedCharacters.length + 1500);
       }, typewriterStartDelayMs);
     }
 
