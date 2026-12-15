@@ -1431,6 +1431,10 @@
 
     function startCardTypewriter() {
       stopCardTypewriter();
+      if (isSmallScreen) {
+        typedCharacters.forEach((character) => { character.style.opacity = "1"; });
+        return;
+      }
       typedCharacters.forEach((character) => { character.style.opacity = "0"; });
       typewriterStartTimer = window.setTimeout(() => {
         let nextCharacter = 0;
