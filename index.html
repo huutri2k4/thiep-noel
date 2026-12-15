@@ -242,10 +242,6 @@
       opacity: 0;
     }
 
-    .invitation.open.typing .typed-character {
-      animation: type-card-character .02s steps(1, end) var(--type-delay) both;
-    }
-
     .invitation.open .portrait-frame {
       animation: reveal-card-line .5s ease .35s both;
     }
@@ -441,30 +437,32 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes type-card-character {
-      to { opacity: 1; }
-    }
-
     @media (max-width: 560px) {
       .hint-top { top: 22px; left: 15px; font-size: .58rem; letter-spacing: .12em; }
       .controls { top: 58px; right: 14px; gap: 7px; }
       .control-button { min-height: 39px; padding: 8px 11px; font-size: .8rem; }
-      .invitation { width: min(190px, calc(50vw - 20px)); height: min(132px, 16vh); top: 72px; left: 14px; }
-      .invitation.open { top: 50%; left: 50%; height: min(375px, 66vh); }
+      .invitation { width: min(140px, calc(42vw - 16px)); height: min(96px, 13vh); top: 112px; left: 14px; }
+      .invitation.open { top: 50%; left: 50%; width: min(320px, calc(100vw - 48px)); height: min(300px, 56vh); height: min(300px, 56dvh); transform: translate(-50%, -50%); }
       .open-prompt { width: calc(100vw - 28px); }
-      .card-inside { padding: 17px 18px; }
-      .portrait-frame { width: 72px; height: 72px; margin-bottom: 7px; }
-      .card-message { margin-top: 7px; }
-      .signature { margin-top: 6px; }
+      .card-inside { justify-content: flex-start; overflow-y: auto; padding: 12px 16px; }
+      .portrait-frame { width: 58px; height: 58px; margin-bottom: 5px; }
+      .portrait-fallback { font-size: 1.9rem; }
+      .card-kicker { margin-bottom: 3px; font-size: .58rem; letter-spacing: .12em; }
+      .card-title { font-size: 1.55rem; }
+      .card-message { margin-top: 5px; font-size: .8rem; line-height: 1.35; }
+      .signature { margin-top: 5px; font-size: .82rem; }
     }
 
     @media (max-height: 650px) {
       .invitation { height: min(132px, 18vh); }
-      .invitation.open { height: min(370px, 78vh); }
       .card-inside { padding-top: 12px; padding-bottom: 12px; }
       .portrait-frame { width: 64px; height: 64px; margin-bottom: 5px; }
       .card-message { margin-top: 5px; }
       .signature { margin-top: 5px; }
+    }
+
+    @media (max-height: 650px) and (min-width: 561px) {
+      .invitation.open { height: min(370px, 78vh); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -537,10 +535,9 @@
     const treeBuildDuration = 3600;
     const treeHoldDuration = 6000;
     const promptDelayAfterCardMs = 1200;
-    const typewriterSpeedMs = 42;
-    const typewriterPauseMs = 250;
-    const typewriterStartDelayMs = 1050;
-    let nextTypewriterDelay = typewriterStartDelayMs;
+    const isSmallScreen = window.matchMedia("(max-width: 560px)").matches;
+    const typewriterSpeedMs = isSmallScreen ? 24 : 42;
+    const typewriterStartDelayMs = isSmallScreen ? 500 : 1050;
     const typewriterTargets = invitation.querySelectorAll(
       ".card-kicker, .title-line, .message-line, .signature .typewriter-line"
     );
@@ -550,14 +547,12 @@
         const span = document.createElement("span");
         span.className = "typed-character";
         span.textContent = character;
-        span.style.setProperty(
-          "--type-delay",
-          `${nextTypewriterDelay + index * typewriterSpeedMs}ms`
-        );
         return span;
       }));
-      nextTypewriterDelay += characters.length * typewriterSpeedMs + typewriterPauseMs;
     });
+    const typedCharacters = Array.from(invitation.querySelectorAll(".typed-character"));
+    let typewriterStartTimer;
+    let typewriterTimer;
     const treeBuildStartedAt = performance.now();
     const foliageColors = ["#075332", "#0c7046", "#138251", "#20a06a", "#35b77a", "#5cd88a", "#8aefaa"];
     const leafParticles = Array.from({ length: 3600 }, (_, index) => {
@@ -1429,6 +1424,27 @@
       toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
     }
 
+    function stopCardTypewriter() {
+      window.clearTimeout(typewriterStartTimer);
+      window.clearInterval(typewriterTimer);
+    }
+
+    function startCardTypewriter() {
+      stopCardTypewriter();
+      typedCharacters.forEach((character) => { character.style.opacity = "0"; });
+      typewriterStartTimer = window.setTimeout(() => {
+        let nextCharacter = 0;
+        typewriterTimer = window.setInterval(() => {
+          if (nextCharacter >= typedCharacters.length) {
+            window.clearInterval(typewriterTimer);
+            return;
+          }
+          typedCharacters[nextCharacter].style.opacity = "1";
+          nextCharacter++;
+        }, typewriterSpeedMs);
+      }, typewriterStartDelayMs);
+    }
+
     function updateMusicButton() {
       musicButton.setAttribute("aria-pressed", String(musicEnabled));
       musicButton.textContent = musicEnabled ? "♫ Tắt nhạc" : "♫ Bật nhạc";
@@ -1472,14 +1488,14 @@
 
     function setInvitationOpen(isOpen, playOpenEffects) {
       invitation.classList.toggle("open", isOpen);
-      invitation.classList.remove("typing");
       invitation.setAttribute("aria-expanded", String(isOpen));
       invitation.setAttribute("aria-label", isOpen ? "Gập thiệp Giáng Sinh" : "Mở thiệp Giáng Sinh");
 
       if (isOpen) {
         document.body.classList.add("invitation-opened");
-        void invitation.offsetWidth;
-        invitation.classList.add("typing");
+        startCardTypewriter();
+      } else {
+        stopCardTypewriter();
       }
 
       if (isOpen && playOpenEffects) {
