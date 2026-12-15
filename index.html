@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050d1c">
+  <meta name="description" content="Thiệp mời Giáng Sinh tương tác với cây thông 3D, tuyết rơi và pháo hoa.">
+  <title>Chúc Mừng Giáng Sinh!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffd879;
+      --cream: #fff4d9;
+      --red: #a51f35;
+      --wine: #741526;
+      --night: #050d1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 52%, rgba(12, 55, 62, .5), transparent 42%),
+        radial-gradient(ellipse at 50% -10%, #152b45 0%, #091426 42%, var(--night) 78%);
+      color: var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #treeCanvas, #snow, #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #treeCanvas { z-index: 1; }
+    #snow { z-index: 2; }
+    #fireworks { z-index: 3; }
+
+    #intro-black {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      background: #000;
+      pointer-events: none;
+      animation: reveal-night .9s ease 3s forwards;
+    }
+
+    .sky-glow {
+      position: fixed;
+      z-index: 0;
+      top: 9%;
+      left: 50%;
+      width: min(72vw, 760px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(47, 105, 117, .15), transparent 68%);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      top: 20px;
+      right: 22px;
+      display: flex;
+      gap: 10px;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .control-button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid rgba(255, 216, 121, .68);
+      border-radius: 999px;
+      background: rgba(8, 20, 33, .72);
+      color: var(--cream);
+      cursor: pointer;
+      font: 600 .9rem "Segoe UI", Arial, sans-serif;
+      backdrop-filter: blur(8px);
+      transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .controls, .hint-top, .invitation {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+
+    .invitation {
+      transition:
+        top .85s cubic-bezier(.2, .8, .2, 1),
+        left .85s cubic-bezier(.2, .8, .2, 1),
+        transform .85s cubic-bezier(.2, .8, .2, 1),
+        opacity .7s ease,
+        visibility .7s ease;
+    }
+
+    body.intro-ready .controls,
+    body.intro-ready .hint-top {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    body.card-ready .invitation {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    body.prompt-ready .open-prompt {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%);
+    }
+
+    .invitation.open + .open-prompt {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -45%);
+    }
+
+    body.invitation-opened .open-prompt {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -45%);
+    }
+
+    .control-button:hover {
+      background: rgba(112, 31, 44, .9);
+      box-shadow: 0 0 22px rgba(255, 216, 121, .2);
+      transform: translateY(-1px);
+    }
+
+    .control-button:focus-visible, .invitation:focus-visible {
+      outline: 3px solid #fff4d9;
+      outline-offset: 4px;
+    }
+
+    .hint-top {
+      position: fixed;
+      z-index: 3;
+      top: 26px;
+      left: 24px;
+      color: rgba(255, 244, 217, .72);
+      font: 700 .72rem "Segoe UI", Arial, sans-serif;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .invitation {
+      position: fixed;
+      z-index: 6;
+      top: 72px;
+      left: 22px;
+      width: min(210px, calc(50vw - 20px));
+      height: clamp(112px, 16vh, 132px);
+      perspective: 1300px;
+      cursor: pointer;
+      transition: top .85s cubic-bezier(.2, .8, .2, 1), left .85s cubic-bezier(.2, .8, .2, 1), transform .85s cubic-bezier(.2, .8, .2, 1);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .invitation:not(.open) .cover-decoration {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 2px;
+      font-size: 1.25rem;
+    }
+
+    .invitation:not(.open) .card-cover { padding: 8px; }
+
+    .invitation:not(.open) .cover-label {
+      font-size: clamp(.75rem, 2.1vw, 1rem);
+    }
+
+    .invitation:not(.open) .cover-hint {
+      margin-top: 2px;
+      font-size: .62rem;
+      line-height: 1.15;
+    }
+
+    .invitation.open {
+      top: 50%;
+      left: 50%;
+      width: min(440px, calc(100vw - 32px));
+      height: min(390px, 65vh);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .card-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255, 216, 121, .2), transparent 38%),
+        linear-gradient(145deg, #fff5dc, #f1dfb8);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .48), inset 0 0 0 5px rgba(165, 31, 53, .13);
+      color: #382225;
+      text-align: center;
+    }
+
+    .card-inside > * {
+      opacity: 1;
+      transform: none;
+    }
+
+    .portrait-frame {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .card-title .title-line,
+    .card-message .message-line {
+      display: block;
+    }
+
+    .card-kicker,
+    .card-title .title-line,
+    .card-message .message-line,
+    .signature .typewriter-line {
+      white-space: pre-wrap;
+    }
+
+    .typed-character {
+      opacity: 0;
+    }
+
+    .invitation.open.typing .typed-character {
+      animation: type-card-character .02s steps(1, end) var(--type-delay) both;
+    }
+
+    .invitation.open .portrait-frame {
+      animation: reveal-card-line .5s ease .35s both;
+    }
+
+    .card-inside::before, .card-inside::after {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border: 1px solid rgba(165, 31, 53, .2);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .card-inside::before { top: -66px; left: -52px; }
+    .card-inside::after { right: -52px; bottom: -66px; }
+
+    .portrait-frame {
+      position: relative;
+      display: grid;
+      width: 86px;
+      height: 86px;
+      flex: 0 0 auto;
+      margin: 0 0 10px;
+      overflow: hidden;
+      place-items: center;
+      border: 3px solid #c79748;
+      border-radius: 50%;
+      background: #e8d2a5;
+      box-shadow: 0 4px 16px rgba(81, 46, 26, .2);
+    }
+
+    .portrait-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .portrait-fallback { font-size: 2.5rem; }
+
+    .card-kicker {
+      margin: 0 0 5px;
+      color: #9c3e3a;
+      font: 700 .7rem "Segoe UI", Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      margin: 0;
+      color: #761b2a;
+      font-size: clamp(1.7rem, 5vw, 2.35rem);
+      font-weight: 400;
+      line-height: 1.08;
+    }
+
+    .card-message {
+      max-width: 355px;
+      margin: 10px 0 0;
+      color: #493536;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: clamp(.88rem, 2.6vw, 1rem);
+      line-height: 1.5;
+    }
+
+    .signature {
+      margin: 10px 0 0;
+      color: #9c3e3a;
+      font-size: .92rem;
+      font-style: italic;
+    }
+
+    .card-cover {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      padding: 18px;
+      place-items: center;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(240, 104, 93, .26), transparent 40%),
+        linear-gradient(145deg, #c32b43, #821426 90%);
+      box-shadow: inset 0 0 0 5px rgba(255, 216, 121, .14), 0 16px 38px rgba(0, 0, 0, .34);
+      transform: rotateY(0deg);
+      transform-origin: left center;
+      transition: transform .9s cubic-bezier(.2, .8, .2, 1), box-shadow .5s ease;
+      backface-visibility: hidden;
+    }
+
+    .card-cover::before {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255, 216, 121, .55);
+      border-radius: 7px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .cover-decoration {
+      position: relative;
+      display: grid;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 8px;
+      place-items: center;
+      border: 1px solid rgba(255, 216, 121, .78);
+      border-radius: 50%;
+      color: #ffe39a;
+      font-size: 2.1rem;
+      text-shadow: 0 0 18px rgba(255, 216, 121, .85);
+    }
+
+    .cover-label {
+      margin: 0;
+      color: #fff2d6;
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 400;
+      letter-spacing: .03em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .24);
+    }
+
+    .cover-hint {
+      margin: 7px 0 0;
+      color: #ffe2a5;
+      font: 600 .85rem "Segoe UI", Arial, sans-serif;
+      animation: blink 1.35s ease-in-out infinite;
+    }
+
+    .invitation.open .card-cover {
+      box-shadow: inset 0 0 0 5px rgba(255, 216, 121, .14), 0 12px 30px rgba(0, 0, 0, .2);
+      transform: rotateY(-160deg);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 12;
+      right: 16px;
+      bottom: 18px;
+      left: 16px;
+      width: fit-content;
+      max-width: min(520px, calc(100vw - 32px));
+      margin: auto;
+      padding: 11px 16px;
+      border: 1px solid rgba(255, 216, 121, .62);
+      border-radius: 12px;
+      background: rgba(7, 18, 30, .94);
+      color: var(--cream);
+      font: .9rem/1.45 "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .25s ease, transform .25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .open-prompt {
+      position: fixed;
+      z-index: 5;
+      top: 50%;
+      left: 50%;
+      width: min(560px, calc(100vw - 32px));
+      margin: 0;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 216, 121, .7);
+      border-radius: 12px;
+      background: rgba(7, 18, 30, .9);
+      color: var(--cream);
+      font: 600 .95rem/1.4 "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -45%);
+      transition: opacity .4s ease, transform .4s ease, visibility .4s ease;
+      pointer-events: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: .58; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes reveal-night {
+      to { opacity: 0; }
+    }
+
+    @keyframes reveal-card-line {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes type-card-character {
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 560px) {
+      .hint-top { top: 22px; left: 15px; font-size: .58rem; letter-spacing: .12em; }
+      .controls { top: 58px; right: 14px; gap: 7px; }
+      .control-button { min-height: 39px; padding: 8px 11px; font-size: .8rem; }
+      .invitation { width: min(190px, calc(50vw - 20px)); height: min(132px, 16vh); top: 72px; left: 14px; }
+      .invitation.open { top: 50%; left: 50%; height: min(375px, 66vh); }
+      .open-prompt { width: calc(100vw - 28px); }
+      .card-inside { padding: 17px 18px; }
+      .portrait-frame { width: 72px; height: 72px; margin-bottom: 7px; }
+      .card-message { margin-top: 7px; }
+      .signature { margin-top: 6px; }
+    }
+
+    @media (max-height: 650px) {
+      .invitation { height: min(132px, 18vh); }
+      .invitation.open { height: min(370px, 78vh); }
+      .card-inside { padding-top: 12px; padding-bottom: 12px; }
+      .portrait-frame { width: 64px; height: 64px; margin-bottom: 5px; }
+      .card-message { margin-top: 5px; }
+      .signature { margin-top: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cover-hint { animation-duration: 3s; }
+      .invitation, .card-cover, .toast, .control-button { transition-duration: .25s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-glow" aria-hidden="true"></div>
+  <canvas id="treeCanvas" aria-hidden="true"></canvas>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <div id="intro-black" aria-hidden="true"></div>
+
+  <p class="hint-top">Một đêm Giáng Sinh diệu kỳ</p>
+
+  <nav class="controls" aria-label="Điều khiển hiệu ứng">
+    <button class="control-button" id="firework-button" type="button">🎆 Bắn pháo hoa</button>
+    <button class="control-button" id="music-button" type="button" aria-pressed="false">♫ Bật nhạc</button>
+  </nav>
+
+  <article class="invitation" id="invitation" role="button" tabindex="0" aria-expanded="false" aria-label="Mở thiệp Giáng Sinh">
+    <div class="card-inside">
+      <div class="portrait-frame">
+        <span class="portrait-fallback" aria-hidden="true">🎄</span>
+        <img id="portrait" data-src="" alt="Ảnh trang trí cho thiệp" hidden>
+      </div>
+      <p class="card-kicker">Gửi em lời chúc ấm áp</p>
+      <h1 class="card-title" aria-label="Chúc Mừng Giáng Sinh!">
+        <span class="title-line">Chúc Mừng</span>
+        <span class="title-line">Giáng Sinh!</span>
+      </h1>
+      <p class="card-message">
+        <span class="message-line">Chúc em một mùa Giáng Sinh an lành,</span>
+        <span class="message-line">tràn ngập niềm vui và thật nhiều</span>
+        <span class="message-line">khoảnh khắc ấm áp bên những người thân yêu.</span>
+      </p>
+      <p class="signature"><span class="typewriter-line">Thân mến ✨</span></p>
+    </div>
+    <div class="card-cover" aria-hidden="true">
+      <div>
+        <div class="cover-decoration">★</div>
+        <p class="cover-label">Thiệp Giáng Sinh</p>
+        <p class="cover-hint">(Chạm để mở thiệp)</p>
+      </div>
+    </div>
+  </article>
+  <p class="open-prompt" role="status" aria-live="polite">Hãy chạm vào thiệp ở góc trên bên trái để đọc những dòng tâm thư.</p>
+
+  <audio id="music" loop preload="none"></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const treeCanvas = document.querySelector("#treeCanvas");
+    const treeContext = treeCanvas.getContext("2d");
+    const snowCanvas = document.querySelector("#snow");
+    const snowContext = snowCanvas.getContext("2d");
+    const fireworksCanvas = document.querySelector("#fireworks");
+    const fireworksContext = fireworksCanvas.getContext("2d");
+    const invitation = document.querySelector("#invitation");
+    const music = document.querySelector("#music");
+    const musicButton = document.querySelector("#music-button");
+    const toast = document.querySelector("#toast");
+    const portrait = document.querySelector("#portrait");
+    const portraitFallback = document.querySelector(".portrait-fallback");
+    const treeBlackDuration = 3000;
+    const particleRevealDuration = 3000;
+    const treeBuildDelay = treeBlackDuration + particleRevealDuration;
+    const treeBuildDuration = 3600;
+    const treeHoldDuration = 6000;
+    const promptDelayAfterCardMs = 1200;
+    const typewriterSpeedMs = 42;
+    const typewriterPauseMs = 250;
+    const typewriterStartDelayMs = 1050;
+    let nextTypewriterDelay = typewriterStartDelayMs;
+    const typewriterTargets = invitation.querySelectorAll(
+      ".card-kicker, .title-line, .message-line, .signature .typewriter-line"
+    );
+    typewriterTargets.forEach((target) => {
+      const characters = Array.from(target.textContent);
+      target.replaceChildren(...characters.map((character, index) => {
+        const span = document.createElement("span");
+        span.className = "typed-character";
+        span.textContent = character;
+        span.style.setProperty(
+          "--type-delay",
+          `${nextTypewriterDelay + index * typewriterSpeedMs}ms`
+        );
+        return span;
+      }));
+      nextTypewriterDelay += characters.length * typewriterSpeedMs + typewriterPauseMs;
+    });
+    const treeBuildStartedAt = performance.now();
+    const foliageColors = ["#075332", "#0c7046", "#138251", "#20a06a", "#35b77a", "#5cd88a", "#8aefaa"];
+    const leafParticles = Array.from({ length: 3600 }, (_, index) => {
+      const height = Math.random();
+      const tier = Math.floor(height * 7);
+      const tierPosition = height * 7 - tier;
+      const branchShape = .82 + Math.sin(tierPosition * Math.PI) * .18;
+      const radius = height * branchShape * (.18 + Math.sqrt(Math.random()) * .82);
+      const angle = Math.random() * Math.PI * 2;
+      return {
+        x: Math.cos(angle) * radius,
+        z: Math.sin(angle) * radius,
+        height,
+        startX: (Math.random() - .5) * 2.6,
+        startHeight: Math.random() * 1.6 - .3,
+        delay: Math.random() * .38,
+        size: Math.random() * 1.2 + 1,
+        color: foliageColors[Math.floor(Math.random() * foliageColors.length)],
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+    const spiralBands = Array.from({ length: 2 }, (_, band) =>
+      Array.from({ length: 340 }, (_, index) => ({
+        position: index / 339,
+        angle: (index / 339) * Math.PI * 2 * 5.7 + band * .055,
+        phase: Math.random() * Math.PI * 2,
+        size: Math.random() * .45 + .65,
+        color: index % 5 === 0 ? "#fff0bd" : "#ffd46a"
+      }))
+    );
+    const ornaments = Array.from({ length: 84 }, (_, index) => {
+      const height = .12 + Math.random() * .8;
+      const radius = height * (.78 + Math.random() * .2);
+      const angle = Math.random() * Math.PI * 2;
+      const colors = ["#db304b", "#f04d5d", "#e7b64f", "#fff0d0", "#16a47b"];
+      return {
+        x: Math.cos(angle) * radius,
+        z: Math.sin(angle) * radius,
+        height,
+        startX: (Math.random() - .5) * 2.4,
+        startHeight: Math.random() * 1.5 - .25,
+        delay: Math.random() * .25,
+        size: Math.random() * 2.3 + 2.1,
+        color: colors[index % colors.length],
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+    const groundLights = Array.from({ length: 80 }, (_, index) => ({
+      angle: (index / 80) * Math.PI * 2,
+      phase: Math.random() * Math.PI * 2,
+      size: Math.random() * 1.5 + 1
+    }));
+    const dustParticles = Array.from({ length: 48 }, () => ({
+      x: Math.random() * 2 - 1,
+      y: Math.random(),
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * .000025 + .000008,
+      size: Math.random() * 1.8 + .5
+    }));
+    let treeSparkles = [];
+    const glowSprites = new Map();
+    let treeRotationCosine = 1;
+    let treeRotationSine = 0;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let pixelRatio = 1;
+    let snowflakes = [];
+    let rockets = [];
+    let sparks = [];
+    let fireworkFlashes = [];
+    let lastFireworkFrameAt = 0;
+    let musicEnabled = false;
+    let musicStartAttempt = 0;
+    let toastTimer;
+    let lastAutoFirework = 0;
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      [treeCanvas, snowCanvas, fireworksCanvas].forEach((canvas) => {
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        canvas.getContext("2d").setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      });
+
+      snowflakes = Array.from({ length: Math.min(175, Math.floor(width / 5)) }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2.2 + .55,
+        speed: Math.random() * .75 + .35,
+        drift: (Math.random() - .5) * .55,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawSnow() {
+      snowContext.clearRect(0, 0, width, height);
+      snowContext.fillStyle = "rgba(255, 250, 239, .86)";
+      snowflakes.forEach((flake) => {
+        snowContext.beginPath();
+        snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        snowContext.fill();
+        flake.y += flake.speed;
+        flake.x += flake.drift + Math.sin(flake.y / 50 + flake.phase) * .23;
+        if (flake.y > height + 5) {
+          flake.y = -5;
+          flake.x = Math.random() * width;
+        }
+        if (flake.x < -5) flake.x = width + 5;
+        if (flake.x > width + 5) flake.x = -5;
+      });
+    }
+
+    function drawStar(context, x, y, outerRadius, color, glow) {
+      context.save();
+      context.translate(x, y);
+      context.shadowColor = color;
+      context.shadowBlur = glow;
+      context.fillStyle = color;
+      context.beginPath();
+      for (let point = 0; point < 10; point++) {
+        const radius = point % 2 === 0 ? outerRadius : outerRadius * .43;
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const starX = Math.cos(angle) * radius;
+        const starY = Math.sin(angle) * radius;
+        if (point === 0) context.moveTo(starX, starY);
+        else context.lineTo(starX, starY);
+      }
+      context.closePath();
+      context.fill();
+      context.restore();
+    }
+
+    function clamp(value) {
+      return Math.max(0, Math.min(1, value));
+    }
+
+    function easeOutCubic(value) {
+      return 1 - Math.pow(1 - value, 3);
+    }
+
+    function glowSprite(color, radius) {
+      const size = Math.max(2, Math.min(8, Math.round(radius)));
+      const key = `${color}:${size}`;
+      if (glowSprites.has(key)) return glowSprites.get(key);
+
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = size * 8;
+      const context = sprite.getContext("2d");
+      const center = sprite.width / 2;
+      const gradient = context.createRadialGradient(center, center, 0, center, center, center);
+      gradient.addColorStop(0, "#ffffff");
+      gradient.addColorStop(.16, color);
+      gradient.addColorStop(1, "rgba(255, 216, 121, 0)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, sprite.width, sprite.height);
+      glowSprites.set(key, sprite);
+      return sprite;
+    }
+
+    function drawGlowPoint(context, x, y, radius, color, alpha, sharp) {
+      context.globalAlpha = alpha;
+      if (sharp) {
+        context.fillStyle = color;
+        context.shadowColor = color;
+        context.shadowBlur = radius * 3;
+        context.beginPath();
+        context.arc(x, y, radius, 0, Math.PI * 2);
+        context.fill();
+        context.shadowBlur = 0;
+        return;
+      }
+
+      const sprite = glowSprite(color, radius);
+      const size = radius * 8;
+      context.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+    }
+
+    function projectTreePoint(x, z, pointHeight, centerX, treeTop, treeHeight, radius, rotate) {
+      const rotatedX = rotate ? x * treeRotationCosine - z * treeRotationSine : x;
+      const rotatedZ = rotate ? x * treeRotationSine + z * treeRotationCosine : z;
+      const depth = Math.max(-1, Math.min(1, rotatedZ));
+      const perspective = 1 + depth * .2;
+      return {
+        x: centerX + rotatedX * radius * perspective,
+        y: treeTop + pointHeight * treeHeight,
+        depth
+      };
+    }
+
+    function drawTreeSilhouette(centerX, treeTop, treeHeight, radius, progress) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "source-over";
+      treeContext.globalAlpha = progress * .32;
+      const gradient = treeContext.createRadialGradient(centerX, treeTop + treeHeight * .48, 0, centerX, treeTop + treeHeight * .48, radius * 1.45);
+      gradient.addColorStop(0, "#12633d");
+      gradient.addColorStop(.72, "#073722");
+      gradient.addColorStop(1, "rgba(3, 27, 22, 0)");
+      treeContext.fillStyle = gradient;
+      treeContext.beginPath();
+      treeContext.moveTo(centerX, treeTop);
+      treeContext.bezierCurveTo(
+        centerX - radius * .12, treeTop + treeHeight * .42,
+        centerX - radius * .52, treeTop + treeHeight * .82,
+        centerX - radius, treeTop + treeHeight
+      );
+      treeContext.quadraticCurveTo(centerX - radius * .34, treeTop + treeHeight * .93, centerX, treeTop + treeHeight);
+      treeContext.quadraticCurveTo(centerX + radius * .34, treeTop + treeHeight * .93, centerX + radius, treeTop + treeHeight);
+      treeContext.bezierCurveTo(
+        centerX + radius * .52, treeTop + treeHeight * .82,
+        centerX + radius * .12, treeTop + treeHeight * .42,
+        centerX, treeTop
+      );
+      treeContext.closePath();
+      treeContext.fill();
+      treeContext.restore();
+    }
+
+    function drawTreeSpirals(centerX, treeTop, treeHeight, radius, rotation, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      spiralBands.forEach((band, bandIndex) => {
+        const points = band.map((light) => {
+          const angle = light.angle + rotation;
+          const spiralRadius = (1 - light.position) * .96;
+          return projectTreePoint(
+            Math.cos(angle) * spiralRadius,
+            Math.sin(angle) * spiralRadius,
+            1 - light.position,
+            centerX,
+            treeTop,
+            treeHeight,
+            radius,
+            false
+          );
+        });
+
+        treeContext.beginPath();
+        points.forEach((point, index) => {
+          if (index === 0) treeContext.moveTo(point.x, point.y);
+          else treeContext.lineTo(point.x, point.y);
+        });
+        treeContext.globalAlpha = progress * (bandIndex === 0 ? .38 : .28);
+        treeContext.strokeStyle = "#ffb927";
+        treeContext.lineWidth = bandIndex === 0 ? 7 : 5;
+        treeContext.shadowColor = "#ffca48";
+        treeContext.shadowBlur = bandIndex === 0 ? 15 : 11;
+        treeContext.stroke();
+
+        treeContext.globalAlpha = progress * (bandIndex === 0 ? .92 : .78);
+        treeContext.strokeStyle = bandIndex === 0 ? "#ffe08a" : "#fff5d0";
+        treeContext.lineWidth = bandIndex === 0 ? 2.2 : 1.5;
+        treeContext.shadowColor = "#ffd46a";
+        treeContext.shadowBlur = bandIndex === 0 ? 8 : 6;
+        treeContext.stroke();
+        treeContext.shadowBlur = 0;
+
+        band.forEach((light, index) => {
+          const angle = light.angle + rotation;
+          const point = points[index];
+          const depth = Math.sin(angle);
+          const pulse = .72 + (Math.sin(now * .004 + light.phase) + 1) * .12;
+          const size = light.size * (1.05 + Math.max(0, depth) * .3);
+          treeContext.globalAlpha = progress * pulse * (depth < -.25 ? .3 : .62);
+          treeContext.fillStyle = light.color;
+          if (depth > .2 && index % 12 === 0) {
+            treeContext.shadowColor = light.color;
+            treeContext.shadowBlur = 6;
+          } else {
+            treeContext.shadowBlur = 0;
+          }
+          treeContext.beginPath();
+          treeContext.arc(point.x, point.y, size, 0, Math.PI * 2);
+          treeContext.fill();
+        });
+      });
+      treeContext.shadowBlur = 0;
+      treeContext.restore();
+    }
+
+    function drawTreeOrnaments(centerX, treeTop, treeHeight, radius, rotation, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      ornaments.forEach((ornament, index) => {
+        const build = easeOutCubic(clamp((progress - ornament.delay) / (1 - ornament.delay)));
+        if (build <= 0) return;
+        const point = projectTreePoint(
+          ornament.x,
+          ornament.z,
+          ornament.height,
+          centerX,
+          treeTop,
+          treeHeight,
+          radius,
+          true
+        );
+        const startX = centerX + ornament.startX * radius;
+        const startY = treeTop + ornament.startHeight * treeHeight;
+        const x = startX + (point.x - startX) * build;
+        const y = startY + (point.y - startY) * build;
+        const depthScale = .68 + ((point.depth + 1) / 2) * .72;
+        const pulse = .78 + (Math.sin(now * .003 + ornament.phase) + 1) * .11;
+        const size = ornament.size * depthScale;
+        drawGlowPoint(treeContext, x, y, size, ornament.color, build * pulse * (point.depth > 0 ? .8 : .42), point.depth > .15 && index % 5 === 0);
+        if (point.depth > -.1 && size > 2.5) {
+          treeContext.globalAlpha = build * .82;
+          treeContext.fillStyle = "#fff8e9";
+          treeContext.beginPath();
+          treeContext.arc(x - size * .28, y - size * .3, Math.max(1, size * .19), 0, Math.PI * 2);
+          treeContext.fill();
+        }
+      });
+      treeContext.restore();
+    }
+
+    function drawTreeIntroParticles(centerX, treeTop, treeHeight, radius, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      leafParticles.forEach((particle, index) => {
+        const x = centerX + particle.startX * radius;
+        const y = treeTop + particle.startHeight * treeHeight;
+        const pulse = .72 + (Math.sin(now * .0034 + particle.phase) + 1) * .14;
+        const size = particle.size * (.65 + (Math.sin(now * .002 + particle.phase) + 1) * .12);
+        const hasGlow = index % 32 === 0;
+        treeContext.globalAlpha = progress * pulse * .58;
+        treeContext.fillStyle = particle.color;
+        treeContext.shadowColor = hasGlow ? particle.color : "transparent";
+        treeContext.shadowBlur = hasGlow ? size * 2.2 : 0;
+        treeContext.beginPath();
+        treeContext.arc(x, y, size * .82, 0, Math.PI * 2);
+        treeContext.fill();
+      });
+      treeContext.shadowBlur = 0;
+      treeContext.restore();
+    }
+
+    function drawTreeLeaves(centerX, treeTop, treeHeight, radius, rotation, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      leafParticles.forEach((particle, index) => {
+        const build = easeOutCubic(clamp((progress - particle.delay) / (1 - particle.delay)));
+        if (build <= 0) return;
+        const point = projectTreePoint(
+          particle.x,
+          particle.z,
+          particle.height,
+          centerX,
+          treeTop,
+          treeHeight,
+          radius,
+          true
+        );
+        const startX = centerX + particle.startX * radius;
+        const startY = treeTop + particle.startHeight * treeHeight;
+        const x = startX + (point.x - startX) * build;
+        const y = startY + (point.y - startY) * build;
+        const depthScale = .65 + ((point.depth + 1) / 2) * .72;
+        const pulse = .72 + (Math.sin(now * .0034 + particle.phase) + 1) * .14;
+        const size = particle.size * depthScale;
+        treeContext.globalAlpha = build * pulse * (point.depth > 0 ? .72 : .38);
+        treeContext.fillStyle = particle.color;
+        const hasGlow = point.depth > .15 && index % 32 === 0;
+        treeContext.shadowColor = hasGlow ? particle.color : "transparent";
+        treeContext.shadowBlur = hasGlow ? size * 1.8 : 0;
+        treeContext.beginPath();
+        treeContext.arc(x, y, size * .82, 0, Math.PI * 2);
+        treeContext.fill();
+      });
+      treeContext.shadowBlur = 0;
+      treeContext.restore();
+    }
+
+    function drawTreeBase(centerX, baseY, radius, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      for (let ring = 0; ring < 3; ring++) {
+        treeContext.globalAlpha = progress * (.14 - ring * .025);
+        treeContext.strokeStyle = ring === 1 ? "#fff0bd" : "#ffd46a";
+        treeContext.lineWidth = ring === 0 ? 1.8 : 1;
+        treeContext.shadowColor = "#ffd46a";
+        treeContext.shadowBlur = 4;
+        treeContext.beginPath();
+        treeContext.ellipse(
+          centerX,
+          baseY + 13 + ring * 3,
+          radius * (.86 + ring * .12),
+          radius * (.18 + ring * .025),
+          0,
+          0,
+          Math.PI * 2
+        );
+        treeContext.stroke();
+      }
+      treeContext.shadowBlur = 0;
+      groundLights.forEach((light, index) => {
+        const angle = light.angle + now * .00012;
+        const x = centerX + Math.cos(angle) * radius * (1 + (index % 3) * .11);
+        const y = baseY + 13 + Math.sin(angle) * radius * .2;
+        const pulse = .55 + (Math.sin(now * .004 + light.phase) + 1) * .22;
+        drawGlowPoint(treeContext, x, y, light.size * .72, "#ffdf85", progress * pulse * .55, index % 8 === 0);
+      });
+      treeContext.restore();
+    }
+
+    function drawTreeDust(centerX, treeTop, treeHeight, radius, progress, now) {
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      dustParticles.forEach((dust) => {
+        const phase = now * dust.speed + dust.phase;
+        const x = centerX + dust.x * radius * 1.65 + Math.sin(phase) * 11;
+        const y = treeTop + (.25 + dust.y * .9) * treeHeight - (phase % 1) * 15;
+        const alpha = progress * (.2 + (Math.sin(phase * 2) + 1) * .15);
+        drawGlowPoint(treeContext, x, y, dust.size, "#ffe8a8", alpha, false);
+      });
+      treeContext.restore();
+    }
+
+    function drawTreeSparkles(centerX, treeTop, treeHeight, radius, rotation, progress) {
+      if (progress > .55 && treeSparkles.length < 48 && Math.random() < .12) {
+        const band = spiralBands[Math.floor(Math.random() * spiralBands.length)];
+        const light = band[Math.floor(Math.random() * band.length)];
+        const angle = light.angle + rotation;
+        const point = projectTreePoint(
+          Math.cos(angle) * (1 - light.position),
+          Math.sin(angle) * (1 - light.position),
+          1 - light.position,
+          centerX,
+          treeTop,
+          treeHeight,
+          radius,
+          false
+        );
+        treeSparkles.push({
+          x: point.x,
+          y: point.y,
+          vx: (Math.random() - .5) * 1.1,
+          vy: -Math.random() * 1.2 - .25,
+          life: 1,
+          decay: Math.random() * .018 + .012,
+          size: Math.random() * 2 + 1,
+          color: Math.random() > .5 ? "#fff0bd" : "#8ce8bd"
+        });
+      }
+
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      treeSparkles = treeSparkles.filter((sparkle) => sparkle.life > .03);
+      treeSparkles.forEach((sparkle) => {
+        drawGlowPoint(treeContext, sparkle.x, sparkle.y, sparkle.size, sparkle.color, sparkle.life * progress, true);
+        sparkle.x += sparkle.vx;
+        sparkle.y += sparkle.vy;
+        sparkle.vy += .018;
+        sparkle.life -= sparkle.decay;
+      });
+      treeContext.restore();
+    }
+
+    function drawTreeStar(centerX, treeTop, treeHeight, progress, now) {
+      const starProgress = easeOutCubic(clamp((progress - .68) / .32));
+      if (starProgress <= 0) return;
+      const x = centerX;
+      const y = treeTop - Math.max(13, treeHeight * .045);
+      const pulse = .92 + Math.sin(now * .0028) * .08;
+      const radius = Math.max(15, Math.min(28, treeHeight * .065));
+
+      treeContext.save();
+      treeContext.globalCompositeOperation = "lighter";
+      treeContext.globalAlpha = starProgress * pulse;
+      const halo = treeContext.createRadialGradient(x, y, 1, x, y, radius * 3.8);
+      halo.addColorStop(0, "rgba(255, 235, 165, .42)");
+      halo.addColorStop(.25, "rgba(255, 199, 79, .12)");
+      halo.addColorStop(1, "rgba(255, 199, 79, 0)");
+      treeContext.fillStyle = halo;
+      treeContext.fillRect(x - radius * 4, y - radius * 4, radius * 8, radius * 8);
+      drawStar(treeContext, x, y, radius, "#ffe48a", radius * 1.5);
+
+      treeContext.globalAlpha = starProgress * .18;
+      treeContext.strokeStyle = "#fff2c4";
+      treeContext.lineWidth = 1.2;
+      treeContext.beginPath();
+      treeContext.moveTo(x - radius * 1.15, y);
+      treeContext.lineTo(x + radius * 1.15, y);
+      treeContext.moveTo(x, y - radius * 1.15);
+      treeContext.lineTo(x, y + radius * 1.15);
+      treeContext.stroke();
+      treeContext.restore();
+    }
+
+    function drawTreeGift(centerX, y, giftWidth, giftHeight, color, progress) {
+      const x = centerX - giftWidth / 2;
+      const depth = Math.max(8, giftWidth * .22);
+      const lidHeight = Math.max(5, giftHeight * .19);
+      const top = y - giftHeight;
+      const ribbon = Math.max(4, giftWidth * .13);
+      const right = x + giftWidth;
+
+      treeContext.save();
+      treeContext.globalAlpha = progress;
+      treeContext.fillStyle = "rgba(0, 0, 0, .38)";
+      treeContext.shadowColor = "rgba(0, 0, 0, .5)";
+      treeContext.shadowBlur = 12;
+      treeContext.shadowOffsetY = 5;
+      treeContext.beginPath();
+      treeContext.ellipse(centerX + depth * .2, y + 4, giftWidth * .62, Math.max(4, giftHeight * .1), 0, 0, Math.PI * 2);
+      treeContext.fill();
+
+      treeContext.shadowColor = "transparent";
+      treeContext.shadowBlur = 0;
+      treeContext.shadowOffsetY = 0;
+
+      treeContext.beginPath();
+      treeContext.moveTo(right, top + lidHeight);
+      treeContext.lineTo(right + depth, top + lidHeight - depth * .55);
+      treeContext.lineTo(right + depth, y - depth * .55);
+      treeContext.lineTo(right, y);
+      treeContext.closePath();
+      const sideGradient = treeContext.createLinearGradient(right, top, right + depth, y);
+      sideGradient.addColorStop(0, "rgba(255,255,255,.16)");
+      sideGradient.addColorStop(.42, color);
+      sideGradient.addColorStop(1, "rgba(0,0,0,.62)");
+      treeContext.fillStyle = sideGradient;
+      treeContext.fill();
+
+      const frontGradient = treeContext.createLinearGradient(x, top, right, y);
+      frontGradient.addColorStop(0, "rgba(255,255,255,.3)");
+      frontGradient.addColorStop(.32, color);
+      frontGradient.addColorStop(1, "rgba(0,0,0,.42)");
+      treeContext.fillStyle = frontGradient;
+      treeContext.fillRect(x, top + lidHeight, giftWidth, giftHeight - lidHeight);
+
+      treeContext.beginPath();
+      treeContext.moveTo(x, top + lidHeight);
+      treeContext.lineTo(x + depth, top + lidHeight - depth * .55);
+      treeContext.lineTo(right + depth, top + lidHeight - depth * .55);
+      treeContext.lineTo(right, top + lidHeight);
+      treeContext.closePath();
+      treeContext.fillStyle = "rgba(255,255,255,.12)";
+      treeContext.fill();
+
+      treeContext.beginPath();
+      treeContext.moveTo(x, top);
+      treeContext.lineTo(x + depth, top - depth * .55);
+      treeContext.lineTo(right + depth, top - depth * .55);
+      treeContext.lineTo(right, top);
+      treeContext.closePath();
+      const lidTopGradient = treeContext.createLinearGradient(x, top - depth * .55, right + depth, top);
+      lidTopGradient.addColorStop(0, "#fff0bc");
+      lidTopGradient.addColorStop(.35, "#e5bd69");
+      lidTopGradient.addColorStop(1, "#9d6d2c");
+      treeContext.fillStyle = lidTopGradient;
+      treeContext.fill();
+
+      treeContext.beginPath();
+      treeContext.moveTo(right, top);
+      treeContext.lineTo(right + depth, top - depth * .55);
+      treeContext.lineTo(right + depth, top + lidHeight - depth * .55);
+      treeContext.lineTo(right, top + lidHeight);
+      treeContext.closePath();
+      treeContext.fillStyle = "#8b5a27";
+      treeContext.fill();
+
+      const lidFrontGradient = treeContext.createLinearGradient(x, top, right, top + lidHeight);
+      lidFrontGradient.addColorStop(0, "#fff1bd");
+      lidFrontGradient.addColorStop(.28, "#e3b85e");
+      lidFrontGradient.addColorStop(1, "#a97832");
+      treeContext.fillStyle = lidFrontGradient;
+      treeContext.fillRect(x - depth * .04, top, giftWidth + depth * .04, lidHeight);
+
+      const ribbonGradient = treeContext.createLinearGradient(centerX - ribbon / 2, 0, centerX + ribbon / 2, 0);
+      ribbonGradient.addColorStop(0, "#a66b19");
+      ribbonGradient.addColorStop(.3, "#fff1b1");
+      ribbonGradient.addColorStop(.62, "#f5d36f");
+      ribbonGradient.addColorStop(1, "#9c621a");
+      treeContext.fillStyle = ribbonGradient;
+      treeContext.fillRect(centerX - ribbon / 2, top + lidHeight, ribbon, giftHeight - lidHeight);
+
+      treeContext.beginPath();
+      treeContext.moveTo(centerX - ribbon / 2, top);
+      treeContext.lineTo(centerX + ribbon / 2, top);
+      treeContext.lineTo(centerX + ribbon / 2 + depth, top - depth * .55);
+      treeContext.lineTo(centerX - ribbon / 2 + depth, top - depth * .55);
+      treeContext.closePath();
+      treeContext.fill();
+
+      const bandY = top + lidHeight + (giftHeight - lidHeight) * .52;
+      treeContext.fillStyle = ribbonGradient;
+      treeContext.fillRect(x, bandY - ribbon * .28, giftWidth, ribbon * .56);
+
+      treeContext.strokeStyle = "rgba(255,245,199,.68)";
+      treeContext.lineWidth = 1;
+      treeContext.beginPath();
+      treeContext.moveTo(x + 1, top + lidHeight + 1);
+      treeContext.lineTo(x + 1, y - 1);
+      treeContext.moveTo(right - 1, top + lidHeight);
+      treeContext.lineTo(right - 1, y - 1);
+      treeContext.moveTo(x + 2, top + lidHeight);
+      treeContext.lineTo(right, top + lidHeight);
+      treeContext.stroke();
+
+      const bowY = top - depth * .34;
+      const bowWidth = Math.min(giftWidth * .28, giftHeight * .42);
+      const bowHeight = Math.max(5, giftHeight * .2);
+      const bowGradient = treeContext.createLinearGradient(centerX - bowWidth, bowY - bowHeight, centerX + bowWidth, bowY + bowHeight);
+      bowGradient.addColorStop(0, "#fff3c6");
+      bowGradient.addColorStop(.5, "#f0ca6a");
+      bowGradient.addColorStop(1, "#9f671f");
+      treeContext.fillStyle = bowGradient;
+      treeContext.strokeStyle = "rgba(255,243,198,.88)";
+      treeContext.lineWidth = 1.2;
+      treeContext.beginPath();
+      treeContext.moveTo(centerX, bowY);
+      treeContext.bezierCurveTo(centerX - bowWidth * .55, bowY - bowHeight * 1.2, centerX - bowWidth * 1.25, bowY - bowHeight * .7, centerX - bowWidth, bowY + bowHeight * .08);
+      treeContext.bezierCurveTo(centerX - bowWidth * .78, bowY + bowHeight * .62, centerX - bowWidth * .28, bowY + bowHeight * .45, centerX, bowY);
+      treeContext.closePath();
+      treeContext.fill();
+      treeContext.stroke();
+      treeContext.beginPath();
+      treeContext.moveTo(centerX, bowY);
+      treeContext.bezierCurveTo(centerX + bowWidth * .55, bowY - bowHeight * 1.2, centerX + bowWidth * 1.25, bowY - bowHeight * .7, centerX + bowWidth, bowY + bowHeight * .08);
+      treeContext.bezierCurveTo(centerX + bowWidth * .78, bowY + bowHeight * .62, centerX + bowWidth * .28, bowY + bowHeight * .45, centerX, bowY);
+      treeContext.closePath();
+      treeContext.fill();
+      treeContext.stroke();
+
+      treeContext.fillStyle = "#d6a64f";
+      treeContext.beginPath();
+      treeContext.ellipse(centerX, bowY + 1, ribbon * .62, Math.max(2, bowHeight * .45), 0, 0, Math.PI * 2);
+      treeContext.fill();
+
+      treeContext.globalAlpha = progress * .42;
+      treeContext.strokeStyle = "#fff1bd";
+      treeContext.lineWidth = 1;
+      treeContext.beginPath();
+      treeContext.moveTo(x + depth * .08, top + 2);
+      treeContext.lineTo(right + depth * .9, top - depth * .5);
+      treeContext.stroke();
+      treeContext.restore();
+    }
+
+    function drawTree3D(now) {
+      treeContext.clearRect(0, 0, width, height);
+      const isSmallScreen = width <= 560;
+      const isShortScreen = height <= 650;
+      const cardHeight = isShortScreen
+        ? Math.min(195, height * .3)
+        : isSmallScreen
+          ? Math.min(195, height * .25)
+          : Math.max(165, Math.min(195, height * .24));
+      const cardBottom = isSmallScreen ? 12 : 14;
+      const cardTop = height - cardHeight - cardBottom;
+      const treeTop = width <= 560
+        ? Math.max(145, height * .16)
+        : Math.max(48, height * .1);
+      const availableHeight = Math.max(100, (cardTop - treeTop - 48) / 1.17);
+      const treeHeight = Math.min(height * .52, width * .76, 460, availableHeight);
+      const centerX = width / 2;
+      const radius = treeHeight * .4;
+      const rotation = now * .00024;
+      treeRotationCosine = Math.cos(rotation);
+      treeRotationSine = Math.sin(rotation);
+      const elapsed = Math.max(0, now - treeBuildStartedAt);
+      const elapsedAfterReveal = elapsed - treeBuildDelay;
+      const particleReveal = clamp((elapsed - treeBlackDuration) / particleRevealDuration);
+      const progress = clamp(elapsedAfterReveal / treeBuildDuration);
+      if (progress <= 0) {
+        if (particleReveal > 0) {
+          drawTreeIntroParticles(centerX, treeTop, treeHeight, radius, particleReveal, now);
+        }
+        return;
+      }
+
+      const overall = easeOutCubic(progress);
+      const baseY = treeTop + treeHeight;
+      drawTreeSilhouette(centerX, treeTop, treeHeight, radius, overall);
+      drawTreeDust(centerX, treeTop, treeHeight, radius, overall, now);
+      drawTreeLeaves(centerX, treeTop, treeHeight, radius, rotation, progress, now);
+      drawTreeSpirals(centerX, treeTop, treeHeight, radius, rotation, overall, now);
+      drawTreeOrnaments(centerX, treeTop, treeHeight, radius, rotation, progress, now);
+      drawTreeSparkles(centerX, treeTop, treeHeight, radius, rotation, overall);
+      drawTreeBase(centerX, baseY, radius, overall, now);
+      drawTreeStar(centerX, treeTop, treeHeight, progress, now);
+
+      if (progress > .72) {
+        const giftProgress = easeOutCubic(clamp((progress - .72) / .28));
+        const giftY = baseY + 6;
+        const giftWidth = Math.max(38, treeHeight * .22);
+        const giftHeight = Math.max(30, treeHeight * .14);
+        drawTreeGift(centerX - radius * .55, giftY, giftWidth, giftHeight * .82, "#a51f35", giftProgress);
+        drawTreeGift(centerX, giftY + 2, giftWidth * 1.08, giftHeight, "#bd8b28", giftProgress);
+        drawTreeGift(centerX + radius * .55, giftY, giftWidth, giftHeight * .82, "#176747", giftProgress);
+      }
+    }
+
+    function explode(rocket, now) {
+      const palettes = [
+        ["#ffd879", "#fff2c4"],
+        ["#ff6874", "#ffd1a8"],
+        ["#5ee0cb", "#e7fff8"],
+        ["#c89bff", "#f0e2ff"],
+        ["#ffad57", "#fff0bc"]
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      const burstType = ["peony", "ring", "willow"][Math.floor(Math.random() * 3)];
+      const amount = 120 + Math.floor(Math.random() * 31);
+      for (let i = 0; i < amount; i++) {
+        const angle = (i / amount) * Math.PI * 2 + (Math.random() - .5) * .1;
+        const speed = burstType === "ring"
+          ? 3.6 + Math.random()
+          : burstType === "willow"
+            ? 1.8 + Math.random() * 2.4
+            : 2.2 + Math.random() * 3.4;
+        sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: burstType === "willow" ? .045 + Math.random() * .025 : .025 + Math.random() * .025,
+          drag: burstType === "willow" ? .992 : .987,
+          born: now,
+          life: 1700 + Math.random() * 1100,
+          size: Math.random() * 1.7 + 1,
+          color: Math.random() > .68 ? palette[1] : palette[0],
+          phase: Math.random() * Math.PI * 2,
+          trail: Math.random() > .58
+        });
+      }
+      fireworkFlashes.push({
+        x: rocket.x,
+        y: rocket.y,
+        color: palette[1],
+        born: now,
+        life: 260,
+        radius: 22 + Math.random() * 18
+      });
+    }
+
+    function launchFirework(targetX, targetY) {
+      const startX = targetX + (Math.random() - .5) * 100;
+      const color = ["#ffd879", "#ff6874", "#5ee0cb", "#c89bff"][Math.floor(Math.random() * 4)];
+      rockets.push({
+        x: startX,
+        y: height + 8,
+        targetX,
+        targetY: Math.max(45, targetY),
+        speed: Math.max(7, height * (.009 + Math.random() * .003)),
+        color,
+        trail: []
+      });
+    }
+
+    function launchRandomFirework() {
+      launchFirework(width * (.17 + Math.random() * .66), height * (.12 + Math.random() * .37));
+    }
+
+    function drawFireworks(now) {
+      fireworksContext.clearRect(0, 0, width, height);
+      const delta = lastFireworkFrameAt
+        ? Math.min(3, (now - lastFireworkFrameAt) / (1000 / 60))
+        : 1;
+      lastFireworkFrameAt = now;
+      const automaticStart = treeBuildStartedAt + treeBuildDelay + treeBuildDuration;
+      if (now >= automaticStart && now - lastAutoFirework > 2100 + Math.random() * 1500) {
+        launchRandomFirework();
+        lastAutoFirework = now;
+      }
+
+      rockets = rockets.filter((rocket) => {
+        const dx = rocket.targetX - rocket.x;
+        const dy = rocket.targetY - rocket.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < rocket.speed + 3) {
+          explode(rocket, now);
+          return false;
+        }
+
+        rocket.trail.push({ x: rocket.x, y: rocket.y });
+        if (rocket.trail.length > 10) rocket.trail.shift();
+        fireworksContext.lineCap = "round";
+        for (let index = 1; index < rocket.trail.length; index++) {
+          const previous = rocket.trail[index - 1];
+          const point = rocket.trail[index];
+          fireworksContext.globalAlpha = (index / rocket.trail.length) * .72;
+          fireworksContext.strokeStyle = rocket.color;
+          fireworksContext.lineWidth = .8 + (index / rocket.trail.length) * 1.5;
+          fireworksContext.beginPath();
+          fireworksContext.moveTo(previous.x, previous.y);
+          fireworksContext.lineTo(point.x, point.y);
+          fireworksContext.stroke();
+        }
+        fireworksContext.globalAlpha = 1;
+        fireworksContext.fillStyle = "#fff4d9";
+        fireworksContext.shadowColor = rocket.color;
+        fireworksContext.shadowBlur = 15;
+        fireworksContext.beginPath();
+        fireworksContext.arc(rocket.x, rocket.y, 2.5, 0, Math.PI * 2);
+        fireworksContext.fill();
+        fireworksContext.shadowBlur = 0;
+        rocket.x += dx / distance * rocket.speed * delta;
+        rocket.y += dy / distance * rocket.speed * delta;
+        return true;
+      });
+
+      fireworkFlashes = fireworkFlashes.filter((flash) => now - flash.born < flash.life);
+      fireworkFlashes.forEach((flash) => {
+        const progress = (now - flash.born) / flash.life;
+        const brightness = 1 - progress;
+        fireworksContext.globalAlpha = brightness * .48;
+        fireworksContext.fillStyle = flash.color;
+        fireworksContext.shadowColor = flash.color;
+        fireworksContext.shadowBlur = 20;
+        fireworksContext.beginPath();
+        fireworksContext.arc(flash.x, flash.y, 2 + brightness * 8, 0, Math.PI * 2);
+        fireworksContext.fill();
+        fireworksContext.globalAlpha = (1 - progress) * .6;
+        fireworksContext.strokeStyle = flash.color;
+        fireworksContext.lineWidth = 2 - progress;
+        fireworksContext.shadowColor = flash.color;
+        fireworksContext.shadowBlur = 12;
+        fireworksContext.beginPath();
+        fireworksContext.arc(flash.x, flash.y, 3 + progress * flash.radius, 0, Math.PI * 2);
+        fireworksContext.stroke();
+      });
+
+      sparks = sparks.filter((spark) => now - spark.born < spark.life);
+      sparks.forEach((spark) => {
+        const life = 1 - (now - spark.born) / spark.life;
+        if (spark.trail) {
+          fireworksContext.globalAlpha = life * .32;
+          fireworksContext.strokeStyle = spark.color;
+          fireworksContext.lineWidth = Math.max(.6, spark.size * .55);
+          fireworksContext.beginPath();
+          fireworksContext.moveTo(spark.x - spark.vx * 1.8, spark.y - spark.vy * 1.8);
+          fireworksContext.lineTo(spark.x, spark.y);
+          fireworksContext.stroke();
+        }
+        const shimmer = .72 + (Math.sin(now * .025 + spark.phase) + 1) * .14;
+        fireworksContext.globalAlpha = life * shimmer;
+        fireworksContext.fillStyle = spark.color;
+        fireworksContext.shadowColor = spark.color;
+        fireworksContext.shadowBlur = spark.size * 3;
+        fireworksContext.beginPath();
+        fireworksContext.arc(spark.x, spark.y, spark.size * (.65 + life * .35), 0, Math.PI * 2);
+        fireworksContext.fill();
+        spark.x += spark.vx * delta;
+        spark.y += spark.vy * delta;
+        spark.vy += spark.gravity * delta;
+        spark.vx *= Math.pow(spark.drag, delta);
+      });
+      fireworksContext.globalAlpha = 1;
+      fireworksContext.shadowBlur = 0;
+    }
+
+    function animate(now) {
+      drawSnow();
+      drawTree3D(now);
+      drawFireworks(now);
+      requestAnimationFrame(animate);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function updateMusicButton() {
+      musicButton.setAttribute("aria-pressed", String(musicEnabled));
+      musicButton.textContent = musicEnabled ? "♫ Tắt nhạc" : "♫ Bật nhạc";
+    }
+
+    async function startMusic(showStatus) {
+      const attempt = ++musicStartAttempt;
+      musicEnabled = true;
+      updateMusicButton();
+
+      if (!music.src) music.src = "music.mp3";
+      try {
+        await music.play();
+        if (attempt === musicStartAttempt && showStatus) {
+          showToast("Đang phát nhạc Giáng Sinh.");
+        }
+      } catch (error) {
+        if (attempt !== musicStartAttempt) return;
+        musicEnabled = false;
+        updateMusicButton();
+        if (error.name === "NotAllowedError") {
+          if (showStatus) showToast("Trình duyệt chặn tự phát nhạc. Hãy chạm vào màn hình để bật nhạc.");
+          return;
+        }
+        showToast("Không tải được nhạc. Hãy kiểm tra file music.mp3 và mở trang qua hosting hoặc máy chủ local.");
+      }
+    }
+
+    function toggleMusic() {
+      if (musicEnabled) {
+        musicStartAttempt++;
+        musicEnabled = false;
+        music.pause();
+        updateMusicButton();
+        showToast("Đã tắt nhạc.");
+        return;
+      }
+
+      void startMusic(true);
+    }
+
+    function setInvitationOpen(isOpen, playOpenEffects) {
+      invitation.classList.toggle("open", isOpen);
+      invitation.classList.remove("typing");
+      invitation.setAttribute("aria-expanded", String(isOpen));
+      invitation.setAttribute("aria-label", isOpen ? "Gập thiệp Giáng Sinh" : "Mở thiệp Giáng Sinh");
+
+      if (isOpen) {
+        document.body.classList.add("invitation-opened");
+        void invitation.offsetWidth;
+        invitation.classList.add("typing");
+      }
+
+      if (isOpen && playOpenEffects) {
+        launchFirework(width * .32, height * .2);
+        launchFirework(width * .68, height * .2);
+        if (!musicEnabled) toggleMusic();
+      }
+    }
+
+    function toggleInvitation() {
+      setInvitationOpen(!invitation.classList.contains("open"), true);
+    }
+
+    portrait.addEventListener("load", () => { portraitFallback.hidden = true; });
+    portrait.addEventListener("error", () => { portrait.hidden = true; });
+    if (portrait.dataset.src) {
+      portrait.hidden = false;
+      portrait.src = portrait.dataset.src;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(animate);
+    window.setTimeout(
+      () => document.body.classList.add("intro-ready"),
+      treeBuildDelay + treeBuildDuration + 250
+    );
+    window.setTimeout(
+      () => document.body.classList.add("card-ready"),
+      treeBuildDelay + treeBuildDuration + treeHoldDuration
+    );
+    window.setTimeout(
+      () => document.body.classList.add("prompt-ready"),
+      treeBuildDelay + treeBuildDuration + treeHoldDuration + promptDelayAfterCardMs
+    );
+    invitation.addEventListener("click", toggleInvitation);
+    invitation.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleInvitation();
+      }
+    });
+
+    document.querySelector("#firework-button").addEventListener("click", launchRandomFirework);
+    musicButton.addEventListener("click", toggleMusic);
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("#music-button") || musicEnabled) return;
+      void startMusic(false);
+    }, true);
+    document.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".controls, .invitation")) return;
+      launchFirework(event.clientX, event.clientY);
+    });
+    void startMusic(false);
+  </script>
+</body>
+</html>
