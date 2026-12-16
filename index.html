@@ -397,6 +397,9 @@
       background: linear-gradient(135deg, #a93649, #74253c);
       box-shadow: 0 6px 20px rgba(197, 50, 80, .3);
       font-size: 1rem;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .gift-panel .signal-action:active { transform: scale(.98); }
@@ -1284,6 +1287,7 @@
     let superFireworksLaunchUntil = 0;
     let superFireworksDisplayUntil = 0;
     let nextSuperFireworkAt = 0;
+    let signalPanelReturnAfterFireworks = false;
 
     function getTreeLayout() {
       const isSmallScreen = width <= 560;
@@ -2078,12 +2082,15 @@
       lastFireworkFrameAt = now;
       const automaticStart = treeBuildStartedAt + treeBuildDelay + treeBuildDuration;
       if (superFireworksDisplayUntil && now >= superFireworksDisplayUntil) {
+        const shouldReopenSignalPanel = signalPanelReturnAfterFireworks;
+        signalPanelReturnAfterFireworks = false;
         superFireworksLaunchUntil = 0;
         superFireworksDisplayUntil = 0;
         nextSuperFireworkAt = 0;
         lastAutoFirework = now;
         document.body.classList.remove("super-fireworks-mode");
-        if (!signalPanel.hidden) {
+        if (shouldReopenSignalPanel) {
+          showSignalPanel();
           signalEnergyStatus.textContent = "Đại tiệc pháo hoa kết thúc. Đóng hộp để mở Hộp quà số 2 nhé!";
         }
       }
@@ -2350,6 +2357,8 @@
 
     function startSuperFireworks() {
       const now = performance.now();
+      signalPanelReturnAfterFireworks = !signalPanel.hidden;
+      if (signalPanelReturnAfterFireworks) closeSignalPanel(false);
       superFireworksLaunchUntil = now + superFireworksLaunchDurationMs;
       superFireworksDisplayUntil = now + superFireworksDisplayDurationMs;
       nextSuperFireworkAt = now;
@@ -2425,6 +2434,7 @@
     function openGift(gift) {
       const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
       if (giftIndex < 0) return;
+      if (superFireworksDisplayUntil && performance.now() < superFireworksDisplayUntil) return;
       if (snowGlobeMode && gift !== "snow-globe") {
         showToast("Đóng quả cầu tuyết trước rồi mở tiếp món quà nhé!");
         return;
