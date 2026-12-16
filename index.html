@@ -210,15 +210,13 @@
     .gift-pile-art {
       position: absolute;
       z-index: 0;
-      bottom: 5px;
+      bottom: 12px;
       left: 50%;
       width: 100%;
-      height: 118px;
-      object-fit: contain;
+      height: calc(100% - 12px);
+      overflow: visible;
       transform: translateX(-50%);
       filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .4));
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
       pointer-events: none;
     }
 
@@ -800,7 +798,7 @@
       .card-message { margin-top: 5px; font-size: .8rem; line-height: 1.35; }
       .signature { margin-top: 5px; font-size: .82rem; }
       .gift-stage { width: min(360px, calc(100vw - 28px)); height: 126px; }
-      .gift-pile-art { bottom: 5px; height: 103px; }
+      .gift-pile-art { bottom: 12px; height: calc(100% - 12px); }
       .gift-box { min-height: 126px; }
       .gift-box-order { top: 36px; }
       .gift-box-caption { font-size: .61rem; }
@@ -843,7 +841,105 @@
 
   <p class="gift-order-note" role="status" aria-live="polite">Hãy mở Hộp quà số 1 để bắt đầu nhé!</p>
   <div class="gift-stage" id="gift-stage" role="group" aria-label="Ba hộp quà Giáng Sinh">
-    <img class="gift-pile-art" src="assets/gift-pile.png" alt="">
+    <svg class="gift-pile-art" viewBox="0 0 420 160" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gift-paper-front" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stop-color="#ffe9ad"/>
+          <stop offset=".28" stop-color="#e5b95f"/>
+          <stop offset=".55" stop-color="#f8d987"/>
+          <stop offset="1" stop-color="#b9752d"/>
+        </linearGradient>
+        <linearGradient id="gift-paper-side" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#bd7d30"/>
+          <stop offset=".48" stop-color="#e3b457"/>
+          <stop offset="1" stop-color="#88501f"/>
+        </linearGradient>
+        <linearGradient id="gift-paper-top" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff0bd"/>
+          <stop offset=".44" stop-color="#e8c16c"/>
+          <stop offset="1" stop-color="#c88a3b"/>
+        </linearGradient>
+        <linearGradient id="gift-lid-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6d88e"/>
+          <stop offset=".55" stop-color="#d9a64e"/>
+          <stop offset="1" stop-color="#b7782d"/>
+        </linearGradient>
+        <linearGradient id="gift-ribbon-red" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#731426"/>
+          <stop offset=".24" stop-color="#b71f34"/>
+          <stop offset=".48" stop-color="#ed5b55"/>
+          <stop offset=".7" stop-color="#a6172e"/>
+          <stop offset="1" stop-color="#6d1022"/>
+        </linearGradient>
+        <linearGradient id="gift-bow-red" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff8270"/>
+          <stop offset=".38" stop-color="#d82d40"/>
+          <stop offset="1" stop-color="#741326"/>
+        </linearGradient>
+        <radialGradient id="gift-ground-glow">
+          <stop offset="0" stop-color="#ffd879" stop-opacity=".48"/>
+          <stop offset="1" stop-color="#ffd879" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="gift-paper-speckle" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="2" r=".55" fill="#fff3cd" opacity=".32"/>
+          <circle cx="6" cy="6" r=".4" fill="#8f571f" opacity=".18"/>
+        </pattern>
+        <filter id="gift-box-shadow" x="-25%" y="-25%" width="150%" height="170%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur"/>
+          <feOffset in="blur" dy="4" result="offset"/>
+          <feComponentTransfer in="offset" result="shadow">
+            <feFuncA type="linear" slope=".42"/>
+          </feComponentTransfer>
+          <feMerge>
+            <feMergeNode in="shadow"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        <g id="gift-box-master">
+          <ellipse cx="70" cy="111" rx="60" ry="7" fill="#050910" opacity=".46"/>
+          <path d="M12 49 41 26h88L99 49z" fill="url(#gift-paper-top)"/>
+          <path d="M12 49h87v60H12z" fill="url(#gift-paper-front)"/>
+          <path d="m99 49 30-23v60l-30 23z" fill="url(#gift-paper-side)"/>
+          <path d="M16 53h79v52H16z" fill="url(#gift-paper-speckle)" opacity=".42"/>
+          <path d="m102 52 24-19v49l-24 19z" fill="url(#gift-paper-speckle)" opacity=".27"/>
+          <path d="M14 54v49m4-49v47" fill="none" stroke="#fff1c8" stroke-opacity=".3"/>
+          <path d="m94 53 0 50" fill="none" stroke="#fff4d2" stroke-opacity=".3" stroke-width="1.2"/>
+          <path d="M48 27h17l30 22H78z" fill="url(#gift-ribbon-red)"/>
+          <path d="M48 38h17v71H48z" fill="url(#gift-ribbon-red)"/>
+          <path d="m99 49 6-5v60l-6 5z" fill="url(#gift-ribbon-red)"/>
+          <path d="M13 70h86v11H13z" fill="url(#gift-ribbon-red)"/>
+          <path d="m99 70 30-23v11L99 81z" fill="url(#gift-ribbon-red)"/>
+          <path d="M51 40h3v66h-3zM16 72h78" fill="none" stroke="#ffb28e" stroke-opacity=".48" stroke-width="1.1"/>
+          <path d="m10 37 30-24h95l-31 24z" fill="url(#gift-paper-top)"/>
+          <path d="M10 37h94v13H10z" fill="url(#gift-lid-front)"/>
+          <path d="m104 37 31-24v13l-31 24z" fill="url(#gift-paper-side)"/>
+          <path d="M14 40h87" fill="none" stroke="#fff3cd" stroke-opacity=".6" stroke-width="1.4"/>
+          <path d="M20 45h78" fill="none" stroke="#9d6627" stroke-opacity=".2" stroke-width=".8"/>
+          <path d="m48 14 17 0 31 23H78z" fill="url(#gift-ribbon-red)"/>
+          <path d="M48 37h17v13H48z" fill="url(#gift-ribbon-red)"/>
+          <path d="m104 37 6-5v13l-6 5z" fill="url(#gift-ribbon-red)"/>
+          <path d="M12 40h92v5H12z" fill="url(#gift-ribbon-red)"/>
+          <path d="M15 41h87" fill="none" stroke="#ff9a83" stroke-opacity=".55" stroke-width="1"/>
+          <g class="gift-bow">
+            <path d="M69 30C52 18 37 14 35 23c-2 8 13 12 35 11M70 30c17-13 34-17 36-8 2 8-13 12-36 12" fill="none" stroke="#6b1324" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
+            <path d="M69 28C54 17 42 16 40 22c-1 5 12 8 29 10M70 28c15-11 27-12 29-6 1 5-12 8-29 10" fill="none" stroke="url(#gift-bow-red)" stroke-width="6.4" stroke-linecap="round"/>
+            <path d="m67 32-13 18 14-5 5-13m1 0 11 18-14-4-1-14" fill="url(#gift-bow-red)" stroke="#791628" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M67 32c-7 9-9 13-11 16m17-16c4 7 8 12 11 16" fill="none" stroke="#ff9b82" stroke-opacity=".55" stroke-width="1.2"/>
+            <ellipse cx="70" cy="30" rx="6.3" ry="5.2" fill="url(#gift-bow-red)" stroke="#711322" stroke-width="1"/>
+            <ellipse cx="68" cy="28.5" rx="1.8" ry="1.1" fill="#ffc0a0" opacity=".8"/>
+          </g>
+        </g>
+      </defs>
+      <ellipse cx="210" cy="146" rx="191" ry="12" fill="url(#gift-ground-glow)"/>
+      <ellipse cx="210" cy="149" rx="154" ry="5" fill="#030914" opacity=".5"/>
+      <use href="#gift-box-master" x="-1" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
+      <use href="#gift-box-master" x="270" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
+      <use href="#gift-box-master" x="121" y="7" width="179" height="153" filter="url(#gift-box-shadow)"/>
+      <g fill="#ffe5a0" opacity=".72">
+        <circle cx="18" cy="134" r="1.2"/><circle cx="37" cy="145" r=".9"/>
+        <circle cx="387" cy="138" r="1.1"/><circle cx="404" cy="146" r=".8"/>
+      </g>
+    </svg>
     <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1">
       <span class="gift-box-order" aria-hidden="true">1</span>
       <span class="gift-box-caption">Hộp quà số 1</span>
