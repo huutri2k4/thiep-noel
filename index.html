@@ -151,8 +151,8 @@
     }
 
     .control-button:focus-visible, .invitation:focus-visible, .gift-box:focus-visible,
-    .gift-panel button:focus-visible, .gift-panel input:focus-visible,
-    .gift-panel textarea:focus-visible, .snow-globe-hud button:focus-visible {
+    .gift-panel button:focus-visible,
+    .snow-globe-hud button:focus-visible {
       outline: 3px solid #fff4d9;
       outline-offset: 4px;
     }
@@ -332,28 +332,6 @@
       text-align: center;
     }
 
-    .gift-panel textarea {
-      display: block;
-      width: 100%;
-      min-height: 82px;
-      resize: vertical;
-      padding: 11px 12px;
-      border: 1px solid rgba(255, 216, 121, .42);
-      border-radius: 10px;
-      background: rgba(3, 11, 20, .76);
-      color: var(--cream);
-      font: .95rem/1.4 "Segoe UI", Arial, sans-serif;
-    }
-
-    .gift-panel textarea::placeholder { color: rgba(255, 244, 217, .5); }
-
-    .gift-panel-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
     .gift-panel button {
       min-height: 40px;
       padding: 9px 16px;
@@ -366,6 +344,55 @@
     }
 
     .gift-panel button:hover { background: rgba(149, 42, 52, .9); }
+
+    .christmas-energy { margin: 20px 0 18px; }
+
+    .energy-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: #ffe4a0;
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .energy-track {
+      height: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 230, 177, .72);
+      border-radius: 999px;
+      background: rgba(2, 10, 18, .8);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5);
+    }
+
+    .energy-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #39c98a, #f8d768, #ff7b72);
+      box-shadow: 0 0 14px rgba(255, 220, 111, .7);
+      transition: width .35s ease;
+    }
+
+    .energy-status {
+      min-height: 2.8em;
+      margin: 9px 0 0 !important;
+      font-size: .8rem !important;
+    }
+
+    .gift-panel .signal-action {
+      width: 100%;
+      min-height: 58px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #a93649, #74253c);
+      box-shadow: 0 6px 20px rgba(197, 50, 80, .3);
+      font-size: 1rem;
+    }
+
+    .gift-panel .signal-action:active { transform: scale(.98); }
 
     .gift-panel .gift-panel-close {
       position: absolute;
@@ -448,54 +475,29 @@
       to { opacity: 1; }
     }
 
-    .wish-flight {
+    .signal-particle {
       position: fixed;
-      z-index: 13;
+      z-index: 12;
       left: 0;
       top: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      max-width: min(240px, 70vw);
-      padding: 7px 10px;
-      border: 1px solid rgba(255, 226, 146, .82);
-      border-radius: 999px;
-      background: rgba(19, 38, 48, .92);
-      color: #fff3c8;
-      font: 600 .76rem/1.15 "Segoe UI", Arial, sans-serif;
-      box-shadow: 0 0 18px rgba(255, 216, 121, .7);
+      color: #ffe58d;
+      font: 1.7rem/1 "Segoe UI Symbol", "Segoe UI", sans-serif;
+      text-shadow: 0 0 8px currentColor, 0 0 18px rgba(255, 230, 165, .7);
       pointer-events: none;
-      animation: wish-flight .95s cubic-bezier(.22, .76, .28, 1) forwards;
+      animation: signal-rise var(--signal-duration) cubic-bezier(.15, .78, .35, 1) var(--signal-delay) forwards;
     }
 
-    .wish-flight-star { color: #ffe58d; font-size: 1.15rem; }
+    .signal-particle-heart { color: #ff6d82; }
+    .signal-particle-candy { width: 28px; height: 38px; }
+    .signal-particle-candy svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 5px rgba(255, 230, 165, .7)); }
 
-    .wish-star {
-      position: fixed;
-      z-index: 5;
-      top: 0;
-      left: 0;
-      color: #fff4ad;
-      font: 2rem/1 "Segoe UI Symbol", sans-serif;
-      text-shadow: 0 0 7px #fff, 0 0 18px #ffdb66, 0 0 34px #ffad35;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(.3);
-      pointer-events: none;
-    }
-
-    .wish-star.is-landed { animation: wish-landed 1.1s ease-out forwards; }
-
-    @keyframes wish-flight {
-      to {
-        opacity: .15;
-        transform: translate(var(--flight-x), var(--flight-y)) scale(.25) rotate(560deg);
+    @keyframes signal-rise {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0); }
+      14% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--signal-x)), calc(-50% + var(--signal-y))) scale(1.15) rotate(var(--signal-rotation));
       }
-    }
-
-    @keyframes wish-landed {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-35deg); }
-      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.55) rotate(12deg); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
     }
 
     body.snow-globe-mode .gift-stage,
@@ -824,7 +826,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .gift-stage, .invitation, .card-cover, .toast, .control-button { transition-duration: .25s; }
-      .snow-globe-overlay, #treeCanvas, .wish-flight, .wish-star { animation-duration: .25s !important; }
+      .snow-globe-overlay, #treeCanvas, .signal-particle { animation-duration: .25s !important; }
     }
   </style>
 </head>
@@ -942,7 +944,7 @@
         <circle cx="387" cy="138" r="1.1"/><circle cx="404" cy="146" r=".8"/>
       </g>
     </svg>
-    <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1">
+    <button class="gift-box" type="button" data-gift="signal" aria-expanded="false" aria-controls="signal-panel" aria-label="Mở hộp quà số 1">
       <span class="gift-box-order" aria-hidden="true">1</span>
       <span class="gift-box-caption">Hộp quà số 1</span>
     </button>
@@ -1101,17 +1103,28 @@
   </article>
   <p class="open-prompt" role="status" aria-live="polite">Hãy mở lần lượt từ Hộp quà số 1 nhé!</p>
 
-  <section class="gift-panel" id="wish-panel" role="dialog" aria-modal="true" aria-labelledby="wish-title" hidden>
-    <button class="gift-panel-close" type="button" data-close-gift aria-label="Đóng hộp điều ước">×</button>
-    <h2 id="wish-title">Thả điều ước lên cây thông</h2>
-    <p>Viết một điều ước nhỏ rồi gửi lên ngôi sao trên cây nhé. Sau đó, mở Hộp quà số 2.</p>
-    <form id="wish-form">
-      <textarea id="wish-input" maxlength="100" placeholder="Nhập điều ước Giáng sinh của bạn..." required></textarea>
-      <div class="gift-panel-actions">
-        <button type="submit">Gửi lên cây</button>
+  <section class="gift-panel" id="signal-panel" role="dialog" aria-modal="true" aria-labelledby="signal-title" hidden>
+    <button class="gift-panel-close" type="button" data-close-gift aria-label="Đóng hộp quà số 1">×</button>
+    <h2 id="signal-title">Gửi tín hiệu vui vẻ</h2>
+    <p>Bấm để nhận cái ôm Giáng Sinh. Mỗi lần bấm, tim, sao và kẹo gậy sẽ bay lên ngọn cây!</p>
+    <div class="christmas-energy">
+      <div class="energy-label" id="signal-energy-label">
+        <span>Năng lượng Giáng Sinh</span>
+        <span id="signal-energy-value">0%</span>
       </div>
-    </form>
+      <div class="energy-track" id="signal-energy" role="progressbar" aria-labelledby="signal-energy-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="energy-fill" id="signal-energy-fill"></span>
+      </div>
+      <p class="energy-status" id="signal-energy-status" role="status" aria-live="polite">Bấm 5 lần để nạp đầy năng lượng Noel nhé!</p>
+    </div>
+    <button class="signal-action" id="signal-action" type="button">Bấm để nhận cái ôm Giáng Sinh</button>
   </section>
+  <template id="candy-cane-template">
+    <svg viewBox="0 0 30 46" aria-hidden="true" focusable="false">
+      <path d="M24 43V16A10 10 0 0 0 4 16v6" fill="none" stroke="#fff4dd" stroke-width="8" stroke-linecap="round"/>
+      <path d="M24 43V16A10 10 0 0 0 4 16v6" fill="none" stroke="#d83b4b" stroke-width="8" stroke-linecap="round" stroke-dasharray="5 7"/>
+    </svg>
+  </template>
   <div class="snow-globe-overlay" id="snow-globe-overlay" hidden></div>
   <button class="snow-globe-surface" id="snow-globe-surface" type="button" aria-label="Chạm để làm tuyết rơi dày hơn" hidden></button>
   <div class="snow-globe-hud" id="snow-globe-hud" hidden>
@@ -1119,7 +1132,6 @@
     <button id="motion-button" type="button" hidden>Cho phép lắc điện thoại</button>
     <button id="snow-globe-close" type="button">Đóng quả cầu tuyết</button>
   </div>
-  <div class="wish-star" id="wish-star" aria-hidden="true">✦</div>
   <audio id="music" loop preload="none"></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1133,9 +1145,13 @@
     const invitation = document.querySelector("#invitation");
     const giftStage = document.querySelector("#gift-stage");
     const giftButtons = Array.from(document.querySelectorAll(".gift-box"));
-    const wishPanel = document.querySelector("#wish-panel");
-    const wishInput = document.querySelector("#wish-input");
-    const wishStar = document.querySelector("#wish-star");
+    const signalPanel = document.querySelector("#signal-panel");
+    const signalAction = document.querySelector("#signal-action");
+    const signalEnergy = document.querySelector("#signal-energy");
+    const signalEnergyFill = document.querySelector("#signal-energy-fill");
+    const signalEnergyStatus = document.querySelector("#signal-energy-status");
+    const signalEnergyValue = document.querySelector("#signal-energy-value");
+    const candyCaneTemplate = document.querySelector("#candy-cane-template");
     const snowGlobeOverlay = document.querySelector("#snow-globe-overlay");
     const snowGlobeSurface = document.querySelector("#snow-globe-surface");
     const snowGlobeHud = document.querySelector("#snow-globe-hud");
@@ -1254,7 +1270,7 @@
     let snowAudioContext;
     let lastSnowBellAt = 0;
     let lastShakeAt = 0;
-    let wishStarTimer;
+    let christmasEnergy = 0;
 
     function getTreeLayout() {
       const isSmallScreen = width <= 560;
@@ -1275,14 +1291,12 @@
     }
 
     function updateGiftStageLayout() {
-      const { treeTop, treeHeight, baseY, centerX } = getTreeLayout();
+      const { treeTop, treeHeight, baseY } = getTreeLayout();
       const top = Math.max(118, Math.min(height - 96, baseY - 54));
       giftStage.style.top = `${top}px`;
       giftStage.style.width = `${Math.min(width - 28, Math.max(300, treeHeight * .58 + 110))}px`;
       invitation.style.setProperty("--card-start-y", `${top + 44 - height / 2}px`);
       giftOrderNote.style.top = `${Math.max(84, top - 29)}px`;
-      wishStar.style.left = `${centerX}px`;
-      wishStar.style.top = `${Math.max(28, treeTop - 12)}px`;
     }
 
     function resizeCanvas() {
@@ -2260,52 +2274,69 @@
       });
     }
 
-    function showWishPanel() {
-      activeGift = "wish";
-      wishPanel.hidden = false;
+    function showSignalPanel() {
+      activeGift = "signal";
+      signalPanel.hidden = false;
       document.body.classList.add("gift-panel-open");
       updateGiftButtonStates();
-      wishInput.focus();
+      signalAction.focus();
     }
 
-    function closeWishPanel(returnFocus) {
-      wishPanel.hidden = true;
-      if (activeGift === "wish") activeGift = "";
+    function closeSignalPanel(returnFocus) {
+      signalPanel.hidden = true;
+      if (activeGift === "signal") activeGift = "";
       document.body.classList.remove("gift-panel-open");
       updateGiftButtonStates();
-      if (returnFocus) document.querySelector('[data-gift="wish"]').focus();
+      if (returnFocus) document.querySelector('[data-gift="signal"]').focus();
     }
 
-    function launchWish(text) {
-      const wishButton = document.querySelector('[data-gift="wish"]');
-      const bounds = wishButton.getBoundingClientRect();
-      const startX = bounds.left + bounds.width / 2;
-      const startY = bounds.top + bounds.height / 2;
-      const { centerX, treeTop } = getTreeLayout();
-      const targetY = Math.max(28, treeTop - 12);
-      const flight = document.createElement("div");
-      const star = document.createElement("span");
-      const wishText = document.createElement("span");
-      flight.className = "wish-flight";
-      star.className = "wish-flight-star";
-      star.textContent = "✦";
-      wishText.textContent = text.slice(0, 34);
-      flight.append(star, wishText);
-      flight.style.left = `${startX}px`;
-      flight.style.top = `${startY}px`;
-      flight.style.setProperty("--flight-x", `${centerX - startX}px`);
-      flight.style.setProperty("--flight-y", `${targetY - startY}px`);
-      document.body.append(flight);
-      flight.addEventListener("animationend", () => {
-        flight.remove();
-        wishStar.classList.remove("is-landed");
-        wishStar.style.left = `${centerX}px`;
-        wishStar.style.top = `${targetY}px`;
-        void wishStar.offsetWidth;
-        wishStar.classList.add("is-landed");
-        window.clearTimeout(wishStarTimer);
-        wishStarTimer = window.setTimeout(() => wishStar.classList.remove("is-landed"), 5000);
-      }, { once: true });
+    function updateChristmasEnergy() {
+      signalEnergy.setAttribute("aria-valuenow", String(christmasEnergy));
+      signalEnergyFill.style.width = `${christmasEnergy}%`;
+      signalEnergyValue.textContent = `${christmasEnergy}%`;
+      signalEnergyStatus.textContent = christmasEnergy === 100
+        ? "Năng lượng Noel đã đầy 100%! Cái ôm Giáng Sinh đã được gửi đi."
+        : `Đã nạp ${christmasEnergy}% năng lượng — tiếp tục bấm để gửi thêm niềm vui nhé!`;
+    }
+
+    function launchSignalBurst() {
+      const { baseY, centerX, treeHeight, treeTop } = getTreeLayout();
+      const particleTypes = ["heart", "star", "candy"];
+      const spread = Math.min(treeHeight * .42, width * .24);
+
+      for (let index = 0; index < 15; index++) {
+        const type = particleTypes[index % particleTypes.length];
+        const particle = document.createElement("span");
+        const startX = centerX + (Math.random() * 2 - 1) * spread;
+        const targetX = centerX + (Math.random() * 2 - 1) * treeHeight * .22;
+        const targetY = treeTop + treeHeight * (.02 + Math.random() * .2);
+        particle.className = `signal-particle signal-particle-${type}`;
+        particle.setAttribute("aria-hidden", "true");
+        if (type === "heart") {
+          particle.textContent = "♥";
+        } else if (type === "star") {
+          particle.textContent = "✦";
+        } else {
+          particle.append(candyCaneTemplate.content.firstElementChild.cloneNode(true));
+        }
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${baseY}px`;
+        particle.style.setProperty("--signal-x", `${targetX - startX}px`);
+        particle.style.setProperty("--signal-y", `${targetY - baseY}px`);
+        particle.style.setProperty("--signal-rotation", `${Math.round((Math.random() - .5) * 240)}deg`);
+        particle.style.setProperty("--signal-duration", `${(1 + Math.random() * .45).toFixed(2)}s`);
+        particle.style.setProperty("--signal-delay", `${(Math.random() * .16).toFixed(2)}s`);
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
+        document.body.append(particle);
+      }
+    }
+
+    function sendChristmasSignal() {
+      if (christmasEnergy < 100) {
+        christmasEnergy = Math.min(100, christmasEnergy + 20);
+        updateChristmasEnergy();
+      }
+      launchSignalBurst();
     }
 
     function setSnowGlobeMode(isEnabled) {
@@ -2348,8 +2379,8 @@
         updateGiftProgress();
       }
 
-      if (gift === "wish") {
-        showWishPanel();
+      if (gift === "signal") {
+        showSignalPanel();
       } else if (gift === "invitation") {
         setInvitationOpen(true, true);
         invitation.focus();
@@ -2424,20 +2455,9 @@
       button.addEventListener("click", () => openGift(button.dataset.gift));
     });
     document.querySelectorAll("[data-close-gift]").forEach((button) => {
-      button.addEventListener("click", () => closeWishPanel(true));
+      button.addEventListener("click", () => closeSignalPanel(true));
     });
-    document.querySelector("#wish-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const wish = wishInput.value.trim();
-      if (!wish) {
-        wishInput.focus();
-        return;
-      }
-      launchWish(wish);
-      wishInput.value = "";
-      closeWishPanel(true);
-      showToast("Điều ước của bạn đang bay lên cây thông!");
-    });
+    signalAction.addEventListener("click", sendChristmasSignal);
     snowGlobeSurface.addEventListener("click", (event) => boostSnow(event.clientX, event.clientY));
     document.querySelector("#snow-globe-close").addEventListener("click", () => {
       setSnowGlobeMode(false);
@@ -2446,8 +2466,8 @@
     motionButton.addEventListener("click", enableMotionControls);
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      if (!wishPanel.hidden) {
-        closeWishPanel(true);
+      if (!signalPanel.hidden) {
+        closeSignalPanel(true);
       } else if (invitation.classList.contains("open")) {
         setInvitationOpen(false, false);
         document.querySelector('[data-gift="invitation"]').focus();
