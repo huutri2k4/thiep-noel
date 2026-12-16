@@ -363,7 +363,7 @@
     }
 
     body.card-ready .gift-order-note { opacity: .88; }
-    body.invitation-opened .gift-order-note { opacity: 0; }
+    body.gift-panel-open .gift-order-note { opacity: 0; }
 
     .gift-panel[hidden], .snow-globe-overlay[hidden], .snow-globe-surface[hidden],
     .snow-globe-hud[hidden] { display: none; }
@@ -910,22 +910,22 @@
     <button class="control-button" id="music-button" type="button" aria-pressed="false">♫ Bật nhạc</button>
   </nav>
 
-  <p class="gift-order-note">Mở quà từ trái sang phải để có bất ngờ nhé!</p>
+  <p class="gift-order-note" role="status" aria-live="polite">Hãy mở Hộp quà số 1 để bắt đầu nhé!</p>
   <div class="gift-stage" id="gift-stage" aria-label="Ba hộp quà Giáng Sinh">
-    <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1: Thả điều ước lên cây thông">
+    <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1">
       <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
       <span class="gift-box-order" aria-hidden="true">1</span>
-      <span class="gift-box-caption">Điều ước</span>
+      <span class="gift-box-caption">Hộp quà số 1</span>
     </button>
-    <button class="gift-box" type="button" data-gift="invitation" aria-expanded="false" aria-controls="invitation" aria-label="Mở hộp quà số 2: Thiệp Noel">
-      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✉</span></span>
+    <button class="gift-box" type="button" data-gift="snow-globe" aria-expanded="false" aria-controls="snow-globe-hud snow-globe-overlay" aria-label="Mở hộp quà số 2">
+      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
       <span class="gift-box-order" aria-hidden="true">2</span>
-      <span class="gift-box-caption">Thiệp Noel</span>
+      <span class="gift-box-caption">Hộp quà số 2</span>
     </button>
-    <button class="gift-box" type="button" data-gift="snow-globe" aria-expanded="false" aria-controls="snow-globe-hud snow-globe-overlay" aria-label="Mở hộp quà số 3: Quả cầu tuyết">
-      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">❄</span></span>
+    <button class="gift-box" type="button" data-gift="invitation" aria-expanded="false" aria-controls="invitation" aria-label="Mở hộp quà số 3">
+      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
       <span class="gift-box-order" aria-hidden="true">3</span>
-      <span class="gift-box-caption">Cầu tuyết</span>
+      <span class="gift-box-caption">Hộp quà số 3</span>
     </button>
   </div>
   <article class="invitation" id="invitation" role="button" tabindex="0" aria-expanded="false" aria-label="Mở thiệp Giáng Sinh">
@@ -1072,12 +1072,12 @@
       </div>
     </div>
   </article>
-  <p class="open-prompt" role="status" aria-live="polite">Mở quà theo thứ tự từ trái sang phải để có bất ngờ nhé!</p>
+  <p class="open-prompt" role="status" aria-live="polite">Hãy mở lần lượt từ Hộp quà số 1 nhé!</p>
 
   <section class="gift-panel" id="wish-panel" role="dialog" aria-modal="true" aria-labelledby="wish-title" hidden>
     <button class="gift-panel-close" type="button" data-close-gift aria-label="Đóng hộp điều ước">×</button>
     <h2 id="wish-title">Thả điều ước lên cây thông</h2>
-    <p>Viết một điều ước nhỏ rồi gửi lên ngôi sao trên cây nhé.</p>
+    <p>Viết một điều ước nhỏ rồi gửi lên ngôi sao trên cây nhé. Sau đó, mở Hộp quà số 2.</p>
     <form id="wish-form">
       <textarea id="wish-input" maxlength="100" placeholder="Nhập điều ước Giáng sinh của bạn..." required></textarea>
       <div class="gift-panel-actions">
@@ -1088,7 +1088,7 @@
   <div class="snow-globe-overlay" id="snow-globe-overlay" hidden></div>
   <button class="snow-globe-surface" id="snow-globe-surface" type="button" aria-label="Chạm để làm tuyết rơi dày hơn" hidden></button>
   <div class="snow-globe-hud" id="snow-globe-hud" hidden>
-    <p>Bão tuyết lung linh — chạm màn hình để tuyết rơi dày hơn!</p>
+    <p>Bão tuyết lung linh — chạm màn hình để tuyết rơi dày hơn! Khi xong, đóng quả cầu tuyết rồi mở Hộp quà số 3 nhé.</p>
     <button id="motion-button" type="button" hidden>Cho phép lắc điện thoại</button>
     <button id="snow-globe-close" type="button">Đóng quả cầu tuyết</button>
   </div>
@@ -2108,29 +2108,44 @@
       toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
     }
 
+    function updateGiftProgress() {
+      const messages = [
+        "Hãy mở Hộp quà số 1 để bắt đầu nhé!",
+        "Hộp quà số 1 đã mở! Tiếp theo, hãy mở Hộp quà số 2 nhé.",
+        "Hộp quà số 2 đã mở! Tiếp theo, hãy mở Hộp quà số 3 để xem thiệp nhé.",
+        "Bạn đã mở hết quà! Chúc bạn một mùa Giáng Sinh an lành!"
+      ];
+      giftOrderNote.textContent = messages[openedGiftCount];
+    }
+
     function stopCardTypewriter() {
       window.clearTimeout(typewriterStartTimer);
       window.clearInterval(typewriterTimer);
       window.clearTimeout(typewriterCompletionTimer);
     }
 
-    function startCardTypewriter() {
+    function startCardTypewriter(onComplete) {
       stopCardTypewriter();
       typedCharacters.forEach((character) => { character.style.opacity = "0"; });
       typewriterStartTimer = window.setTimeout(() => {
         let nextCharacter = 0;
+        let isComplete = false;
+        const complete = () => {
+          if (isComplete) return;
+          isComplete = true;
+          typedCharacters.forEach((character) => { character.style.opacity = "1"; });
+          window.clearInterval(typewriterTimer);
+          if (onComplete) onComplete();
+        };
         typewriterTimer = window.setInterval(() => {
           if (nextCharacter >= typedCharacters.length) {
-            window.clearInterval(typewriterTimer);
+            complete();
             return;
           }
           typedCharacters[nextCharacter].style.opacity = "1";
           nextCharacter++;
         }, typewriterSpeedMs);
-        typewriterCompletionTimer = window.setTimeout(() => {
-          typedCharacters.forEach((character) => { character.style.opacity = "1"; });
-          window.clearInterval(typewriterTimer);
-        }, typewriterSpeedMs * typedCharacters.length + 1500);
+        typewriterCompletionTimer = window.setTimeout(complete, typewriterSpeedMs * typedCharacters.length + 1500);
       }, typewriterStartDelayMs);
     }
 
@@ -2184,7 +2199,11 @@
         activeGift = "invitation";
         document.body.classList.add("gift-panel-open");
         document.body.classList.add("invitation-opened");
-        startCardTypewriter();
+        startCardTypewriter(() => {
+          if (openedGiftCount === giftButtons.length) {
+            showToast("Bạn đã mở hết quà! Chúc bạn một mùa Giáng Sinh an lành!");
+          }
+        });
       } else {
         activeGift = "";
         document.body.classList.remove("gift-panel-open");
@@ -2217,7 +2236,7 @@
     function showWishPanel() {
       activeGift = "wish";
       wishPanel.hidden = false;
-      document.body.classList.add("gift-panel-open", "invitation-opened");
+      document.body.classList.add("gift-panel-open");
       updateGiftButtonStates();
       wishInput.focus();
     }
@@ -2277,7 +2296,6 @@
       }
 
       activeGift = "snow-globe";
-      document.body.classList.add("invitation-opened");
       updateGiftButtonStates();
       const motionAvailable = typeof window.DeviceMotionEvent !== "undefined";
       motionButton.hidden = !motionAvailable;
@@ -2295,10 +2313,13 @@
       }
 
       if (giftIndex > openedGiftCount) {
-        showToast("Mở quà từ trái sang phải để có bất ngờ nhé!");
+        showToast(`Hãy mở Hộp quà số ${openedGiftCount + 1} trước nhé!`);
         return;
       }
-      if (giftIndex === openedGiftCount) openedGiftCount++;
+      if (giftIndex === openedGiftCount) {
+        openedGiftCount++;
+        updateGiftProgress();
+      }
 
       if (gift === "wish") {
         showWishPanel();
