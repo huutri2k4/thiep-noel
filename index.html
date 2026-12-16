@@ -32,7 +32,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #treeCanvas, #snow, #fireworks {
+    #treeCanvas, #snow, #fireworks, #christmas-symbol-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -43,7 +43,9 @@
     #treeCanvas { z-index: 1; }
     #snow { z-index: 2; }
     #fireworks { z-index: 3; }
+    #christmas-symbol-canvas { z-index: 4; }
     body.super-fireworks-mode #fireworks { z-index: 8; }
+    body.symbol-mode #christmas-symbol-canvas { z-index: 7; }
 
     #intro-black {
       position: fixed;
@@ -152,8 +154,7 @@
     }
 
     .control-button:focus-visible, .invitation:focus-visible, .gift-box:focus-visible,
-    .gift-panel button:focus-visible,
-    .snow-globe-hud button:focus-visible {
+    .gift-panel button:focus-visible, .christmas-symbol-hud button:focus-visible {
       outline: 3px solid #fff4d9;
       outline-offset: 4px;
     }
@@ -262,7 +263,7 @@
       box-shadow: 0 0 16px rgba(255, 216, 121, .7);
     }
 
-    .gift-box[data-gift="snow-globe"] .gift-box-order { top: 35px; }
+    .gift-box[data-gift="symbol"] .gift-box-order { top: 35px; }
 
     .gift-box-caption {
       position: absolute;
@@ -295,8 +296,7 @@
     body.card-ready .gift-order-note { opacity: .88; }
     body.gift-panel-open .gift-order-note { opacity: 0; }
 
-    .gift-panel[hidden], .snow-globe-overlay[hidden], .snow-globe-surface[hidden],
-    .snow-globe-hud[hidden] { display: none; }
+    .gift-panel[hidden], .christmas-symbol-hud[hidden] { display: none; }
 
     .gift-panel {
       position: fixed;
@@ -415,75 +415,41 @@
       font-size: 1.2rem;
     }
 
-    .snow-globe-surface {
+    .christmas-symbol-hud {
       position: fixed;
-      z-index: 4;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .snow-globe-hud {
-      position: fixed;
-      z-index: 7;
-      top: 82px;
+      z-index: 9;
+      top: 108px;
       left: 50%;
       display: flex;
-      max-width: calc(100vw - 28px);
-      flex-wrap: wrap;
+      width: min(460px, calc(100vw - 28px));
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       transform: translateX(-50%);
     }
 
-    .snow-globe-hud p {
-      flex-basis: 100%;
+    .christmas-symbol-hud p {
       margin: 0;
       color: #fff0cc;
-      font: 600 .85rem/1.4 "Segoe UI", Arial, sans-serif;
+      font: 600 .9rem/1.45 "Segoe UI", Arial, sans-serif;
       text-align: center;
       text-shadow: 0 2px 8px #050d1c;
       pointer-events: none;
     }
 
-    .snow-globe-hud button {
-      min-height: 38px;
-      padding: 8px 13px;
+    .christmas-symbol-hud button {
+      min-height: 42px;
+      padding: 9px 16px;
       border: 1px solid rgba(255, 216, 121, .7);
       border-radius: 999px;
       background: rgba(8, 20, 33, .85);
       color: var(--cream);
       cursor: pointer;
-      font: 600 .8rem "Segoe UI", Arial, sans-serif;
-    }
-
-    .snow-globe-overlay {
-      position: fixed;
-      z-index: 5;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(ellipse at 50% 48%, rgba(196, 230, 255, .12), transparent 58%);
-      animation: globe-glow 2.8s ease-in-out infinite alternate;
+      font: 600 .84rem "Segoe UI", Arial, sans-serif;
     }
 
     #treeCanvas { transform-origin: 50% 72%; }
-    body.snow-globe-mode #treeCanvas { animation: tree-shake 2.8s ease-in-out infinite; }
-
-    @keyframes tree-shake {
-      0%, 100% { transform: rotate(0); }
-      20% { transform: rotate(.45deg); }
-      55% { transform: rotate(-.5deg); }
-      78% { transform: rotate(.25deg); }
-    }
-
-    @keyframes globe-glow {
-      from { opacity: .45; }
-      to { opacity: 1; }
-    }
 
     .signal-particle {
       position: fixed;
@@ -510,9 +476,9 @@
       }
     }
 
-    body.snow-globe-mode .gift-stage,
-    body.snow-globe-mode .gift-box,
-    body.snow-globe-mode .gift-order-note { pointer-events: none; }
+    body.symbol-mode .gift-stage,
+    body.symbol-mode .gift-box,
+    body.symbol-mode .gift-order-note { pointer-events: none; }
 
     .card-inside {
       position: absolute;
@@ -815,10 +781,10 @@
       .gift-pile-art { bottom: 12px; height: calc(100% - 12px); }
       .gift-box { min-height: 126px; }
       .gift-box-order { top: 36px; }
-      .gift-box[data-gift="snow-globe"] .gift-box-order { top: 31px; }
+      .gift-box[data-gift="symbol"] .gift-box-order { top: 31px; }
       .gift-box-caption { font-size: .61rem; }
       .gift-order-note { top: calc(60% - 31px); font-size: .69rem; }
-      .snow-globe-hud { top: 108px; }
+      .christmas-symbol-hud { top: 108px; }
       .gift-panel { padding: 22px 16px 16px; }
     }
 
@@ -836,7 +802,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .gift-stage, .invitation, .card-cover, .toast, .control-button { transition-duration: .25s; }
-      .snow-globe-overlay, #treeCanvas, .signal-particle { animation-duration: .25s !important; }
+      #treeCanvas, .signal-particle { animation-duration: .25s !important; }
     }
   </style>
 </head>
@@ -845,6 +811,7 @@
   <canvas id="treeCanvas" aria-hidden="true"></canvas>
   <canvas id="snow" aria-hidden="true"></canvas>
   <canvas id="fireworks" aria-hidden="true"></canvas>
+  <canvas id="christmas-symbol-canvas" aria-hidden="true"></canvas>
   <div id="intro-black" aria-hidden="true"></div>
 
   <p class="hint-top">Một đêm Giáng Sinh diệu kỳ</p>
@@ -958,7 +925,7 @@
       <span class="gift-box-order" aria-hidden="true">1</span>
       <span class="gift-box-caption">Hộp quà số 1</span>
     </button>
-    <button class="gift-box" type="button" data-gift="snow-globe" aria-expanded="false" aria-controls="snow-globe-hud snow-globe-overlay" aria-label="Mở hộp quà số 2">
+    <button class="gift-box" type="button" data-gift="symbol" aria-expanded="false" aria-controls="christmas-symbol-hud" aria-label="Mở hộp quà số 2">
       <span class="gift-box-order" aria-hidden="true">2</span>
       <span class="gift-box-caption">Hộp quà số 2</span>
     </button>
@@ -1135,12 +1102,9 @@
       <path d="M24 43V16A10 10 0 0 0 4 16v6" fill="none" stroke="#d83b4b" stroke-width="8" stroke-linecap="round" stroke-dasharray="5 7"/>
     </svg>
   </template>
-  <div class="snow-globe-overlay" id="snow-globe-overlay" hidden></div>
-  <button class="snow-globe-surface" id="snow-globe-surface" type="button" aria-label="Chạm để làm tuyết rơi dày hơn" hidden></button>
-  <div class="snow-globe-hud" id="snow-globe-hud" hidden>
-    <p>Bão tuyết lung linh — chạm màn hình để tuyết rơi dày hơn! Khi xong, đóng quả cầu tuyết rồi mở Hộp quà số 3 nhé.</p>
-    <button id="motion-button" type="button" hidden>Cho phép lắc điện thoại</button>
-    <button id="snow-globe-close" type="button">Đóng quả cầu tuyết</button>
+  <div class="christmas-symbol-hud" id="christmas-symbol-hud" hidden>
+    <p id="christmas-symbol-status" role="status" aria-live="polite"></p>
+    <button id="christmas-symbol-close" type="button" hidden>Đóng hiệu ứng, mở Hộp quà số 3</button>
   </div>
   <audio id="music" loop preload="none"></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1152,6 +1116,8 @@
     const snowContext = snowCanvas.getContext("2d");
     const fireworksCanvas = document.querySelector("#fireworks");
     const fireworksContext = fireworksCanvas.getContext("2d");
+    const christmasSymbolCanvas = document.querySelector("#christmas-symbol-canvas");
+    const christmasSymbolContext = christmasSymbolCanvas.getContext("2d");
     const invitation = document.querySelector("#invitation");
     const giftStage = document.querySelector("#gift-stage");
     const giftButtons = Array.from(document.querySelectorAll(".gift-box"));
@@ -1162,10 +1128,9 @@
     const signalEnergyStatus = document.querySelector("#signal-energy-status");
     const signalEnergyValue = document.querySelector("#signal-energy-value");
     const candyCaneTemplate = document.querySelector("#candy-cane-template");
-    const snowGlobeOverlay = document.querySelector("#snow-globe-overlay");
-    const snowGlobeSurface = document.querySelector("#snow-globe-surface");
-    const snowGlobeHud = document.querySelector("#snow-globe-hud");
-    const motionButton = document.querySelector("#motion-button");
+    const christmasSymbolHud = document.querySelector("#christmas-symbol-hud");
+    const christmasSymbolStatus = document.querySelector("#christmas-symbol-status");
+    const christmasSymbolClose = document.querySelector("#christmas-symbol-close");
     const giftOrderNote = document.querySelector(".gift-order-note");
     const music = document.querySelector("#music");
     const musicButton = document.querySelector("#music-button");
@@ -1268,7 +1233,6 @@
     let height = window.innerHeight;
     let pixelRatio = 1;
     let snowflakes = [];
-    let snowBursts = [];
     let rockets = [];
     let sparks = [];
     let fireworkFlashes = [];
@@ -1279,15 +1243,22 @@
     let lastAutoFirework = 0;
     let openedGiftCount = 0;
     let activeGift = "";
-    let snowGlobeMode = false;
-    let snowAudioContext;
-    let lastSnowBellAt = 0;
-    let lastShakeAt = 0;
+    let christmasSymbolActive = false;
+    let christmasSymbolStartedAt = 0;
+    let christmasSymbolParticles = [];
+    let christmasSymbolCenterX = 0;
+    let christmasSymbolCenterY = 0;
+    let christmasSymbolOuterRadius = 0;
+    let christmasSymbolInnerRadius = 0;
     let christmasEnergy = 0;
     let superFireworksLaunchUntil = 0;
     let superFireworksDisplayUntil = 0;
     let nextSuperFireworkAt = 0;
     let signalPanelReturnAfterFireworks = false;
+    const christmasSymbolGatherDurationMs = 2500;
+    const christmasSymbolHoldDurationMs = 5500;
+    const christmasSymbolFadeDurationMs = 1400;
+    const christmasSymbolParticleCount = 260;
 
     function getTreeLayout() {
       const isSmallScreen = width <= 560;
@@ -1321,7 +1292,7 @@
       height = window.innerHeight;
       pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
-      [treeCanvas, snowCanvas, fireworksCanvas].forEach((canvas) => {
+      [treeCanvas, snowCanvas, fireworksCanvas, christmasSymbolCanvas].forEach((canvas) => {
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         canvas.style.width = `${width}px`;
@@ -1329,34 +1300,30 @@
         canvas.getContext("2d").setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       });
 
-      const snowflakeCount = snowGlobeMode
-        ? Math.min(420, Math.max(220, Math.floor(width * .7)))
-        : Math.min(175, Math.floor(width / 5));
+      const snowflakeCount = Math.min(175, Math.floor(width / 5));
       snowflakes = Array.from({ length: snowflakeCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: snowGlobeMode ? Math.random() * 2.9 + .7 : Math.random() * 2.2 + .55,
-        speed: snowGlobeMode ? Math.random() * 2.1 + .8 : Math.random() * .75 + .35,
-        drift: (Math.random() - .5) * (snowGlobeMode ? 1.1 : .55),
-        phase: Math.random() * Math.PI * 2,
-        gold: snowGlobeMode && Math.random() < .24
+        radius: Math.random() * 2.2 + .55,
+        speed: Math.random() * .75 + .35,
+        drift: (Math.random() - .5) * .55
       }));
+      if (christmasSymbolActive) initializeChristmasSymbolParticles();
       updateGiftStageLayout();
     }
 
-    function drawSnow(now) {
+    function drawSnow() {
       snowContext.clearRect(0, 0, width, height);
       snowflakes.forEach((flake) => {
-        const shimmer = snowGlobeMode ? .62 + (Math.sin(now * .006 + flake.phase) + 1) * .19 : .86;
-        snowContext.globalAlpha = shimmer;
-        snowContext.fillStyle = snowGlobeMode && flake.gold ? "#ffd879" : "#fffaf0";
-        snowContext.shadowColor = snowGlobeMode && flake.gold ? "#ffd879" : "#dff4ff";
-        snowContext.shadowBlur = snowGlobeMode ? flake.radius * 2.5 : 0;
+        snowContext.globalAlpha = .86;
+        snowContext.fillStyle = "#fffaf0";
+        snowContext.shadowColor = "#dff4ff";
+        snowContext.shadowBlur = 0;
         snowContext.beginPath();
         snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         snowContext.fill();
-        flake.y += flake.speed * (snowGlobeMode ? 1.3 : 1);
-        flake.x += flake.drift + Math.sin(flake.y / 50 + flake.phase) * (snowGlobeMode ? .42 : .23);
+        flake.y += flake.speed;
+        flake.x += flake.drift + Math.sin(flake.y / 50) * .23;
         if (flake.y > height + 5) {
           flake.y = -5;
           flake.x = Math.random() * width;
@@ -1366,76 +1333,6 @@
       });
       snowContext.globalAlpha = 1;
       snowContext.shadowBlur = 0;
-
-      snowBursts = snowBursts.filter((flake) => now - flake.born < flake.life);
-      snowBursts.forEach((flake) => {
-        const life = 1 - (now - flake.born) / flake.life;
-        snowContext.globalAlpha = life;
-        snowContext.fillStyle = flake.gold ? "#ffd879" : "#fffaf0";
-        snowContext.shadowColor = snowContext.fillStyle;
-        snowContext.shadowBlur = flake.gold ? 14 : 7;
-        snowContext.beginPath();
-        snowContext.arc(flake.x, flake.y, flake.radius * (.6 + life * .5), 0, Math.PI * 2);
-        snowContext.fill();
-        flake.x += flake.vx;
-        flake.y += flake.vy;
-        flake.vy += .025;
-      });
-      snowContext.globalAlpha = 1;
-      snowContext.shadowBlur = 0;
-    }
-
-    function boostSnow(x, y) {
-      for (let index = 0; index < 28; index++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4 + 1.5;
-        snowBursts.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.2,
-          radius: Math.random() * 2.5 + 1.3,
-          born: performance.now(),
-          life: 1300 + Math.random() * 900,
-          gold: Math.random() < .3
-        });
-      }
-      playSnowBell(false);
-    }
-
-    function playSnowBell(chime) {
-      if (typeof window.AudioContext !== "function") return;
-      if (!snowAudioContext) snowAudioContext = new window.AudioContext();
-      const context = snowAudioContext;
-      const now = performance.now();
-      if (!chime && now - lastSnowBellAt < 420) return;
-      lastSnowBellAt = now;
-
-      const playNotes = () => {
-        const notes = chime ? [880, 1174, 1568] : [1174];
-        notes.forEach((frequency, index) => {
-          const startAt = context.currentTime + index * .16;
-          const oscillator = context.createOscillator();
-          const volume = context.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(frequency, startAt);
-          volume.gain.setValueAtTime(.0001, startAt);
-          volume.gain.exponentialRampToValueAtTime(.035, startAt + .025);
-          volume.gain.exponentialRampToValueAtTime(.0001, startAt + .65);
-          oscillator.connect(volume);
-          volume.connect(context.destination);
-          oscillator.start(startAt);
-          oscillator.stop(startAt + .68);
-        });
-      };
-
-      if (context.state === "suspended") {
-        void context.resume().then(playNotes).catch((error) => {
-          console.error("Could not resume the snow globe chime audio.", error);
-          showToast("Không thể phát tiếng chuông trên thiết bị này.");
-        });
-        return;
-      }
-      playNotes();
     }
 
     function drawStar(context, x, y, outerRadius, color, glow) {
@@ -1464,6 +1361,180 @@
 
     function easeOutCubic(value) {
       return 1 - Math.pow(1 - value, 3);
+    }
+
+    function getMultiPointStarBoundaryPoint(position, centerX, centerY, outerRadius, innerRadius) {
+      const vertexCount = 24;
+      const scaledPosition = ((position % 1) + 1) % 1 * vertexCount;
+      const firstVertex = Math.floor(scaledPosition);
+      const interpolation = scaledPosition - firstVertex;
+      const getVertex = (vertexIndex) => {
+        const index = vertexIndex % vertexCount;
+        const angle = -Math.PI / 2 + index * Math.PI / 12;
+        const radius = index % 2 === 0 ? outerRadius : innerRadius;
+        return {
+          x: centerX + Math.cos(angle) * radius,
+          y: centerY + Math.sin(angle) * radius
+        };
+      };
+      const start = getVertex(firstVertex);
+      const end = getVertex(firstVertex + 1);
+      return {
+        x: start.x + (end.x - start.x) * interpolation,
+        y: start.y + (end.y - start.y) * interpolation
+      };
+    }
+
+    function initializeChristmasSymbolParticles() {
+      const { treeTop, treeHeight, centerX } = getTreeLayout();
+      christmasSymbolCenterX = centerX;
+      christmasSymbolCenterY = height * .5;
+      christmasSymbolOuterRadius = Math.min(width * .34, height * .22, 210);
+      christmasSymbolInnerRadius = christmasSymbolOuterRadius * .48;
+      const orbitCenterY = treeTop + treeHeight * .58;
+
+      christmasSymbolParticles = Array.from({ length: christmasSymbolParticleCount }, (_, index) => {
+        const angle = Math.random() * Math.PI * 2;
+        const orbitRadiusX = Math.min(width * (.24 + Math.random() * .16), treeHeight * (.52 + Math.random() * .22));
+        const orbitRadiusY = Math.min(height * (.16 + Math.random() * .1), treeHeight * (.62 + Math.random() * .3));
+        const target = getMultiPointStarBoundaryPoint(
+          index / christmasSymbolParticleCount,
+          christmasSymbolCenterX,
+          christmasSymbolCenterY,
+          christmasSymbolOuterRadius,
+          christmasSymbolInnerRadius
+        );
+        const colorRoll = Math.random();
+        return {
+          angle,
+          orbitRadiusX,
+          orbitRadiusY,
+          startX: centerX + Math.cos(angle) * orbitRadiusX,
+          startY: orbitCenterY + Math.sin(angle) * orbitRadiusY,
+          targetX: target.x,
+          targetY: target.y,
+          color: colorRoll < .28 ? "#ffd879" : colorRoll < .58 ? "#91e8ff" : "#f4fcff",
+          size: Math.random() * 1.5 + 1,
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+    }
+
+    function drawLuminousMultiPointStar(now, alpha) {
+      if (alpha <= 0) return;
+      const pulse = 1 + Math.sin(now * .003) * .025;
+      const outerRadius = christmasSymbolOuterRadius * pulse;
+      const innerRadius = christmasSymbolInnerRadius * pulse;
+      const context = christmasSymbolContext;
+
+      context.save();
+      context.globalAlpha = alpha;
+      context.shadowColor = "#ffe9a8";
+      context.shadowBlur = 20;
+      context.beginPath();
+      for (let point = 0; point < 24; point++) {
+        const radius = point % 2 === 0 ? outerRadius : innerRadius;
+        const angle = -Math.PI / 2 + point * Math.PI / 12;
+        const x = christmasSymbolCenterX + Math.cos(angle) * radius;
+        const y = christmasSymbolCenterY + Math.sin(angle) * radius;
+        if (point === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+
+      const gradient = context.createRadialGradient(
+        christmasSymbolCenterX,
+        christmasSymbolCenterY,
+        0,
+        christmasSymbolCenterX,
+        christmasSymbolCenterY,
+        outerRadius
+      );
+      gradient.addColorStop(0, "rgba(255, 255, 246, .34)");
+      gradient.addColorStop(.48, "rgba(155, 229, 255, .28)");
+      gradient.addColorStop(1, "rgba(255, 215, 121, .14)");
+      context.fillStyle = gradient;
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = "rgba(255, 246, 208, .78)";
+      context.stroke();
+      context.restore();
+    }
+
+    function finishChristmasSymbol() {
+      christmasSymbolActive = false;
+      christmasSymbolParticles = [];
+      christmasSymbolContext.clearRect(0, 0, width, height);
+      document.body.classList.remove("symbol-mode");
+      christmasSymbolStatus.textContent = "Ngôi sao Noel đã tỏa sáng! Đóng hiệu ứng rồi mở Hộp quà số 3 để xem thiệp nhé.";
+      christmasSymbolClose.hidden = false;
+      christmasSymbolClose.focus();
+    }
+
+    function drawChristmasSymbol(now) {
+      const context = christmasSymbolContext;
+      context.clearRect(0, 0, width, height);
+      if (!christmasSymbolActive) return;
+
+      const elapsed = now - christmasSymbolStartedAt;
+      const gatherEndsAt = christmasSymbolGatherDurationMs;
+      const holdEndsAt = gatherEndsAt + christmasSymbolHoldDurationMs;
+      const effectEndsAt = holdEndsAt + christmasSymbolFadeDurationMs;
+      let gatherProgress = 1;
+      let fadeProgress = 0;
+      let starAlpha = .55;
+
+      if (elapsed < gatherEndsAt) {
+        gatherProgress = clamp(elapsed / gatherEndsAt);
+        starAlpha = clamp((gatherProgress - .42) / .58) * .3;
+      } else if (elapsed >= holdEndsAt) {
+        fadeProgress = clamp((elapsed - holdEndsAt) / christmasSymbolFadeDurationMs);
+        starAlpha = .55 * (1 - fadeProgress);
+      }
+
+      if (elapsed >= effectEndsAt) {
+        finishChristmasSymbol();
+        return;
+      }
+
+      context.save();
+      context.globalCompositeOperation = "source-over";
+      drawLuminousMultiPointStar(now, starAlpha);
+      christmasSymbolParticles.forEach((particle) => {
+        let x;
+        let y;
+        let alpha = 1;
+        if (elapsed < gatherEndsAt) {
+          const progress = easeOutCubic(gatherProgress);
+          const swirlAngle = particle.angle + gatherProgress * Math.PI * 4;
+          const swirlAmount = Math.sin(gatherProgress * Math.PI) * .18;
+          x = particle.startX + (particle.targetX - particle.startX) * progress
+            + Math.cos(swirlAngle) * particle.orbitRadiusX * swirlAmount;
+          y = particle.startY + (particle.targetY - particle.startY) * progress
+            + Math.sin(swirlAngle) * particle.orbitRadiusY * swirlAmount;
+          alpha = .72 + gatherProgress * .28;
+        } else if (elapsed < holdEndsAt) {
+          x = particle.targetX + Math.cos(now * .002 + particle.phase) * 1.4;
+          y = particle.targetY + Math.sin(now * .002 + particle.phase) * 1.4;
+          alpha = .74 + (Math.sin(now * .006 + particle.phase) + 1) * .13;
+        } else {
+          const scatter = fadeProgress * 24;
+          x = particle.targetX + Math.cos(particle.phase) * scatter;
+          y = particle.targetY + Math.sin(particle.phase) * scatter;
+          alpha = 1 - fadeProgress;
+        }
+
+        context.globalAlpha = alpha;
+        context.fillStyle = particle.color;
+        context.shadowColor = particle.color;
+        context.shadowBlur = particle.color === "#ffd879" ? 8 : 6;
+        context.beginPath();
+        context.arc(x, y, particle.size, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.restore();
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
     }
 
     function glowSprite(color, radius) {
@@ -2192,9 +2263,10 @@
     }
 
     function animate(now) {
-      drawSnow(now);
+      drawSnow();
       drawTree3D(now);
       drawFireworks(now);
+      drawChristmasSymbol(now);
       requestAnimationFrame(animate);
     }
 
@@ -2408,35 +2480,33 @@
       launchSignalBurst();
     }
 
-    function setSnowGlobeMode(isEnabled) {
-      snowGlobeMode = isEnabled;
-      document.body.classList.toggle("snow-globe-mode", isEnabled);
-      document.body.classList.toggle("gift-panel-open", isEnabled);
-      snowGlobeOverlay.hidden = !isEnabled;
-      snowGlobeSurface.hidden = !isEnabled;
-      snowGlobeHud.hidden = !isEnabled;
-      resizeCanvas();
-      if (!isEnabled) {
-        activeGift = "";
-        updateGiftButtonStates();
-        return;
-      }
-
-      activeGift = "snow-globe";
+    function startChristmasSymbol() {
+      christmasSymbolActive = true;
+      christmasSymbolStartedAt = performance.now();
+      initializeChristmasSymbolParticles();
+      christmasSymbolHud.hidden = false;
+      christmasSymbolStatus.textContent = "Tuyết và bụi vàng đang xoáy quanh cây...";
+      christmasSymbolClose.hidden = true;
+      document.body.classList.add("symbol-mode", "gift-panel-open");
+      activeGift = "symbol";
       updateGiftButtonStates();
-      const motionAvailable = typeof window.DeviceMotionEvent !== "undefined";
-      motionButton.hidden = !motionAvailable;
-      boostSnow(width / 2, height * .62);
-      playSnowBell(true);
-      document.querySelector("#snow-globe-close").focus();
+    }
+
+    function closeChristmasSymbol() {
+      if (christmasSymbolActive) return;
+      christmasSymbolHud.hidden = true;
+      document.body.classList.remove("symbol-mode", "gift-panel-open");
+      activeGift = "";
+      updateGiftButtonStates();
+      document.querySelector('[data-gift="symbol"]').focus();
     }
 
     function openGift(gift) {
       const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
       if (giftIndex < 0) return;
       if (superFireworksDisplayUntil && performance.now() < superFireworksDisplayUntil) return;
-      if (snowGlobeMode && gift !== "snow-globe") {
-        showToast("Đóng quả cầu tuyết trước rồi mở tiếp món quà nhé!");
+      if (!christmasSymbolHud.hidden) {
+        showToast("Hãy chờ ngôi sao tỏa sáng xong rồi đóng hiệu ứng để mở tiếp nhé!");
         return;
       }
 
@@ -2451,45 +2521,12 @@
 
       if (gift === "signal") {
         showSignalPanel();
+      } else if (gift === "symbol") {
+        startChristmasSymbol();
       } else if (gift === "invitation") {
         setInvitationOpen(true, true);
         invitation.focus();
-      } else {
-        setSnowGlobeMode(true);
       }
-    }
-
-    async function enableMotionControls() {
-      const motionEvent = window.DeviceMotionEvent;
-      if (!motionEvent) {
-        showToast("Thiết bị này không hỗ trợ cảm biến chuyển động.");
-        return;
-      }
-      try {
-        if (typeof motionEvent.requestPermission === "function") {
-          const permission = await motionEvent.requestPermission();
-          if (permission !== "granted") {
-            showToast("Chưa được cấp quyền cảm biến. Bạn vẫn có thể chạm màn hình để làm tuyết rơi.");
-            return;
-          }
-        }
-        window.addEventListener("devicemotion", handleDeviceMotion, { passive: true });
-        motionButton.hidden = true;
-        showToast("Đã bật cảm biến lắc điện thoại.");
-      } catch (error) {
-        console.error("Could not enable device motion for snow globe mode.", error);
-        showToast("Không bật được cảm biến. Hãy chạm màn hình để làm tuyết rơi.");
-      }
-    }
-
-    function handleDeviceMotion(event) {
-      const acceleration = event.acceleration;
-      if (!acceleration || acceleration.x === null || acceleration.y === null || acceleration.z === null) return;
-      const strength = Math.hypot(acceleration.x, acceleration.y, acceleration.z);
-      const now = performance.now();
-      if (strength < 12 || now - lastShakeAt < 1200) return;
-      lastShakeAt = now;
-      boostSnow(width / 2, height * .58);
     }
 
     portrait.addEventListener("load", () => { portraitFallback.hidden = true; });
@@ -2528,22 +2565,16 @@
       button.addEventListener("click", () => closeSignalPanel(true));
     });
     signalAction.addEventListener("click", sendChristmasSignal);
-    snowGlobeSurface.addEventListener("click", (event) => boostSnow(event.clientX, event.clientY));
-    document.querySelector("#snow-globe-close").addEventListener("click", () => {
-      setSnowGlobeMode(false);
-      document.querySelector('[data-gift="snow-globe"]').focus();
-    });
-    motionButton.addEventListener("click", enableMotionControls);
+    christmasSymbolClose.addEventListener("click", closeChristmasSymbol);
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       if (!signalPanel.hidden) {
         closeSignalPanel(true);
+      } else if (!christmasSymbolHud.hidden && !christmasSymbolActive) {
+        closeChristmasSymbol();
       } else if (invitation.classList.contains("open")) {
         setInvitationOpen(false, false);
         document.querySelector('[data-gift="invitation"]').focus();
-      } else if (snowGlobeMode) {
-        setSnowGlobeMode(false);
-        document.querySelector('[data-gift="snow-globe"]').focus();
       }
     });
 
@@ -2554,7 +2585,7 @@
       void startMusic(false);
     }, true);
     document.addEventListener("pointerdown", (event) => {
-      if (event.target.closest(".controls, .invitation, .gift-stage, .gift-panel, .snow-globe-hud, .snow-globe-surface")) return;
+      if (event.target.closest(".controls, .invitation, .gift-stage, .gift-panel, .christmas-symbol-hud")) return;
       launchFirework(event.clientX, event.clientY);
     });
     void startMusic(false);
