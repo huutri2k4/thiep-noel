@@ -43,6 +43,7 @@
     #treeCanvas { z-index: 1; }
     #snow { z-index: 2; }
     #fireworks { z-index: 3; }
+    body.super-fireworks-mode #fireworks { z-index: 8; }
 
     #intro-black {
       position: fixed;
@@ -315,6 +316,12 @@
       color: var(--cream);
       font-family: "Segoe UI", Arial, sans-serif;
       transform: translate(-50%, -50%);
+    }
+
+    body.super-fireworks-mode .gift-panel {
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, .1), transparent 55%),
+        linear-gradient(145deg, rgba(19, 39, 51, .76), rgba(7, 17, 29, .78));
     }
 
     .gift-panel h2 {
@@ -1168,6 +1175,9 @@
     const treeBuildDuration = 3600;
     const treeHoldDuration = 6000;
     const promptDelayAfterCardMs = 1200;
+    const superFireworksLaunchDurationMs = 5200;
+    const superFireworksDisplayDurationMs = 7000;
+    const superFireworkIntervalMs = 260;
     const isSmallScreen = window.matchMedia("(max-width: 560px)").matches;
     const typewriterSpeedMs = isSmallScreen ? 24 : 42;
     const typewriterStartDelayMs = isSmallScreen ? 500 : 1050;
@@ -1271,6 +1281,9 @@
     let lastSnowBellAt = 0;
     let lastShakeAt = 0;
     let christmasEnergy = 0;
+    let superFireworksLaunchUntil = 0;
+    let superFireworksDisplayUntil = 0;
+    let nextSuperFireworkAt = 0;
 
     function getTreeLayout() {
       const isSmallScreen = width <= 560;
@@ -1977,23 +1990,35 @@
     }
 
     function explode(rocket, now) {
-      const palettes = [
-        ["#ffd879", "#fff2c4"],
-        ["#ff6874", "#ffd1a8"],
-        ["#5ee0cb", "#e7fff8"],
-        ["#c89bff", "#f0e2ff"],
-        ["#ffad57", "#fff0bc"]
-      ];
+      const palettes = rocket.isSuper
+        ? [
+            ["#ff245c", "#ffe34a"],
+            ["#00d9ff", "#fff2a1"],
+            ["#ff38c7", "#fff0f8"],
+            ["#76ff03", "#ffd740"],
+            ["#8b5cff", "#42f5ff"],
+            ["#ff8a00", "#fff176"]
+          ]
+        : [
+            ["#ffd879", "#fff2c4"],
+            ["#ff6874", "#ffd1a8"],
+            ["#5ee0cb", "#e7fff8"],
+            ["#c89bff", "#f0e2ff"],
+            ["#ffad57", "#fff0bc"]
+          ];
       const palette = palettes[Math.floor(Math.random() * palettes.length)];
       const burstType = ["peony", "ring", "willow"][Math.floor(Math.random() * 3)];
-      const amount = 120 + Math.floor(Math.random() * 31);
+      const amount = rocket.isSuper
+        ? 230 + Math.floor(Math.random() * 71)
+        : 120 + Math.floor(Math.random() * 31);
       for (let i = 0; i < amount; i++) {
         const angle = (i / amount) * Math.PI * 2 + (Math.random() - .5) * .1;
-        const speed = burstType === "ring"
+        const baseSpeed = burstType === "ring"
           ? 3.6 + Math.random()
           : burstType === "willow"
             ? 1.8 + Math.random() * 2.4
             : 2.2 + Math.random() * 3.4;
+        const speed = baseSpeed * (rocket.isSuper ? 1.18 : 1);
         sparks.push({
           x: rocket.x,
           y: rocket.y,
@@ -2002,11 +2027,11 @@
           gravity: burstType === "willow" ? .045 + Math.random() * .025 : .025 + Math.random() * .025,
           drag: burstType === "willow" ? .992 : .987,
           born: now,
-          life: 1700 + Math.random() * 1100,
-          size: Math.random() * 1.7 + 1,
-          color: Math.random() > .68 ? palette[1] : palette[0],
+          life: rocket.isSuper ? 900 + Math.random() * 450 : 1700 + Math.random() * 1100,
+          size: rocket.isSuper ? Math.random() * 2.2 + 1.2 : Math.random() * 1.7 + 1,
+          color: Math.random() > (rocket.isSuper ? .5 : .68) ? palette[1] : palette[0],
           phase: Math.random() * Math.PI * 2,
-          trail: Math.random() > .58
+          trail: Math.random() > (rocket.isSuper ? .38 : .58)
         });
       }
       fireworkFlashes.push({
@@ -2019,22 +2044,30 @@
       });
     }
 
-    function launchFirework(targetX, targetY) {
+    function launchFirework(targetX, targetY, isSuper = false) {
       const startX = targetX + (Math.random() - .5) * 100;
-      const color = ["#ffd879", "#ff6874", "#5ee0cb", "#c89bff"][Math.floor(Math.random() * 4)];
+      const colors = isSuper
+        ? ["#ff245c", "#ffe34a", "#00d9ff", "#ff38c7", "#76ff03", "#8b5cff"]
+        : ["#ffd879", "#ff6874", "#5ee0cb", "#c89bff"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
       rockets.push({
         x: startX,
         y: height + 8,
         targetX,
         targetY: Math.max(45, targetY),
-        speed: Math.max(7, height * (.009 + Math.random() * .003)),
+        speed: isSuper ? Math.max(10, height * .018) : Math.max(7, height * (.009 + Math.random() * .003)),
         color,
+        isSuper,
         trail: []
       });
     }
 
     function launchRandomFirework() {
-      launchFirework(width * (.17 + Math.random() * .66), height * (.12 + Math.random() * .37));
+      launchFirework(width * (.17 + Math.random() * .66), height * (.12 + Math.random() * .37), false);
+    }
+
+    function launchSuperFirework() {
+      launchFirework(width * (.12 + Math.random() * .76), height * (.1 + Math.random() * .4), true);
     }
 
     function drawFireworks(now) {
@@ -2044,7 +2077,23 @@
         : 1;
       lastFireworkFrameAt = now;
       const automaticStart = treeBuildStartedAt + treeBuildDelay + treeBuildDuration;
-      if (now >= automaticStart && now - lastAutoFirework > 2100 + Math.random() * 1500) {
+      if (superFireworksDisplayUntil && now >= superFireworksDisplayUntil) {
+        superFireworksLaunchUntil = 0;
+        superFireworksDisplayUntil = 0;
+        nextSuperFireworkAt = 0;
+        lastAutoFirework = now;
+        document.body.classList.remove("super-fireworks-mode");
+        if (!signalPanel.hidden) {
+          signalEnergyStatus.textContent = "Đại tiệc pháo hoa kết thúc. Đóng hộp để mở Hộp quà số 2 nhé!";
+        }
+      }
+
+      if (superFireworksLaunchUntil > now && now >= nextSuperFireworkAt) {
+        launchSuperFirework();
+        nextSuperFireworkAt = now + superFireworkIntervalMs;
+      }
+
+      if (!superFireworksDisplayUntil && now >= automaticStart && now - lastAutoFirework > 2100 + Math.random() * 1500) {
         launchRandomFirework();
         lastAutoFirework = now;
       }
@@ -2299,6 +2348,16 @@
         : `Đã nạp ${christmasEnergy}% năng lượng — tiếp tục bấm để gửi thêm niềm vui nhé!`;
     }
 
+    function startSuperFireworks() {
+      const now = performance.now();
+      superFireworksLaunchUntil = now + superFireworksLaunchDurationMs;
+      superFireworksDisplayUntil = now + superFireworksDisplayDurationMs;
+      nextSuperFireworkAt = now;
+      lastAutoFirework = now;
+      signalEnergyStatus.textContent = "Đầy 100%! Đại tiệc Siêu Pháo Hoa đang bùng nổ!";
+      document.body.classList.add("super-fireworks-mode");
+    }
+
     function launchSignalBurst() {
       const { baseY, centerX, treeHeight, treeTop } = getTreeLayout();
       const particleTypes = ["heart", "star", "candy"];
@@ -2335,6 +2394,7 @@
       if (christmasEnergy < 100) {
         christmasEnergy = Math.min(100, christmasEnergy + 20);
         updateChristmasEnergy();
+        if (christmasEnergy === 100) startSuperFireworks();
       }
       launchSignalBurst();
     }
