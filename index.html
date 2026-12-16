@@ -1245,20 +1245,22 @@
     let activeGift = "";
     let christmasSymbolActive = false;
     let christmasSymbolStartedAt = 0;
+    let christmasSymbolFormationStartedAt = 0;
+    let christmasSymbolSnowstorm = false;
     let christmasSymbolParticles = [];
     let christmasSymbolCenterX = 0;
     let christmasSymbolCenterY = 0;
-    let christmasSymbolOuterRadius = 0;
-    let christmasSymbolInnerRadius = 0;
+    let christmasWreathRadius = 0;
     let christmasEnergy = 0;
     let superFireworksLaunchUntil = 0;
     let superFireworksDisplayUntil = 0;
     let nextSuperFireworkAt = 0;
     let signalPanelReturnAfterFireworks = false;
+    const christmasSnowstormDurationMs = 4000;
     const christmasSymbolGatherDurationMs = 2500;
     const christmasSymbolHoldDurationMs = 5500;
     const christmasSymbolFadeDurationMs = 1400;
-    const christmasSymbolParticleCount = 260;
+    const christmasWreathParticleCount = 240;
 
     function getTreeLayout() {
       const isSmallScreen = width <= 560;
@@ -1287,6 +1289,22 @@
       giftOrderNote.style.top = `${Math.max(84, top - 29)}px`;
     }
 
+    function createSnowflakes(isSnowstorm) {
+      const count = isSnowstorm
+        ? Math.min(520, Math.max(280, Math.floor(width * .9)))
+        : Math.min(175, Math.floor(width / 5));
+      return Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: isSnowstorm ? Math.random() * 2.1 + 1.4 : Math.random() * 2.2 + .55,
+        speed: isSnowstorm ? Math.random() * 3.2 + 2.2 : Math.random() * .75 + .35,
+        drift: (Math.random() - .5) * (isSnowstorm ? 1.5 : .55),
+        gold: isSnowstorm && Math.random() < .12,
+        blue: isSnowstorm && Math.random() < .42,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
     function resizeCanvas() {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -1300,25 +1318,43 @@
         canvas.getContext("2d").setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       });
 
-      const snowflakeCount = Math.min(175, Math.floor(width / 5));
-      snowflakes = Array.from({ length: snowflakeCount }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 2.2 + .55,
-        speed: Math.random() * .75 + .35,
-        drift: (Math.random() - .5) * .55
-      }));
-      if (christmasSymbolActive) initializeChristmasSymbolParticles();
+      const phaseElapsed = christmasSymbolFormationStartedAt
+        ? performance.now() - christmasSymbolFormationStartedAt
+        : 0;
+      const wasChristmasSymbolSnowstorm = christmasSymbolSnowstorm;
+      christmasSymbolSnowstorm = christmasSymbolActive
+        && performance.now() - christmasSymbolStartedAt < christmasSnowstormDurationMs;
+      snowflakes = createSnowflakes(christmasSymbolSnowstorm);
+      if (christmasSymbolActive && !christmasSymbolSnowstorm) {
+        initializeChristmasWreathParticles(snowflakes);
+        christmasSymbolFormationStartedAt = christmasSymbolFormationStartedAt
+          ? performance.now() - phaseElapsed
+          : performance.now();
+        if (wasChristmasSymbolSnowstorm) {
+          christmasSymbolStatus.textContent = "Các bông tuyết đang kết thành vòng nguyệt quế...";
+        }
+      }
       updateGiftStageLayout();
     }
 
-    function drawSnow() {
+    function drawSnow(now) {
+      if (christmasSymbolActive && christmasSymbolSnowstorm
+        && now - christmasSymbolStartedAt >= christmasSnowstormDurationMs) {
+        initializeChristmasWreathParticles(snowflakes);
+        christmasSymbolSnowstorm = false;
+        christmasSymbolFormationStartedAt = now;
+        snowflakes = createSnowflakes(false);
+        christmasSymbolStatus.textContent = "Các bông tuyết đang kết thành vòng nguyệt quế...";
+      }
+
       snowContext.clearRect(0, 0, width, height);
       snowflakes.forEach((flake) => {
-        snowContext.globalAlpha = .86;
-        snowContext.fillStyle = "#fffaf0";
-        snowContext.shadowColor = "#dff4ff";
-        snowContext.shadowBlur = 0;
+        snowContext.globalAlpha = christmasSymbolSnowstorm
+          ? .68 + (Math.sin(now * .006 + flake.phase) + 1) * .16
+          : .86;
+        snowContext.fillStyle = flake.gold ? "#ffd879" : flake.blue ? "#bdeeff" : "#fffaf0";
+        snowContext.shadowColor = flake.gold ? "#ffd879" : "#dff4ff";
+        snowContext.shadowBlur = christmasSymbolSnowstorm ? flake.radius * 1.3 : 0;
         snowContext.beginPath();
         snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         snowContext.fill();
@@ -1363,110 +1399,120 @@
       return 1 - Math.pow(1 - value, 3);
     }
 
-    function getMultiPointStarBoundaryPoint(position, centerX, centerY, outerRadius, innerRadius) {
-      const vertexCount = 24;
-      const scaledPosition = ((position % 1) + 1) % 1 * vertexCount;
-      const firstVertex = Math.floor(scaledPosition);
-      const interpolation = scaledPosition - firstVertex;
-      const getVertex = (vertexIndex) => {
-        const index = vertexIndex % vertexCount;
-        const angle = -Math.PI / 2 + index * Math.PI / 12;
-        const radius = index % 2 === 0 ? outerRadius : innerRadius;
-        return {
-          x: centerX + Math.cos(angle) * radius,
-          y: centerY + Math.sin(angle) * radius
-        };
-      };
-      const start = getVertex(firstVertex);
-      const end = getVertex(firstVertex + 1);
-      return {
-        x: start.x + (end.x - start.x) * interpolation,
-        y: start.y + (end.y - start.y) * interpolation
-      };
-    }
-
-    function initializeChristmasSymbolParticles() {
-      const { treeTop, treeHeight, centerX } = getTreeLayout();
+    function initializeChristmasWreathParticles(sourceSnowflakes) {
+      const { centerX } = getTreeLayout();
       christmasSymbolCenterX = centerX;
       christmasSymbolCenterY = height * .5;
-      christmasSymbolOuterRadius = Math.min(width * .34, height * .22, 210);
-      christmasSymbolInnerRadius = christmasSymbolOuterRadius * .48;
-      const orbitCenterY = treeTop + treeHeight * .58;
+      christmasWreathRadius = Math.min(width * .28, height * .2, 170);
 
-      christmasSymbolParticles = Array.from({ length: christmasSymbolParticleCount }, (_, index) => {
-        const angle = Math.random() * Math.PI * 2;
-        const orbitRadiusX = Math.min(width * (.24 + Math.random() * .16), treeHeight * (.52 + Math.random() * .22));
-        const orbitRadiusY = Math.min(height * (.16 + Math.random() * .1), treeHeight * (.62 + Math.random() * .3));
-        const target = getMultiPointStarBoundaryPoint(
-          index / christmasSymbolParticleCount,
-          christmasSymbolCenterX,
-          christmasSymbolCenterY,
-          christmasSymbolOuterRadius,
-          christmasSymbolInnerRadius
-        );
+      christmasSymbolParticles = Array.from({ length: christmasWreathParticleCount }, (_, index) => {
+        const source = sourceSnowflakes[index % sourceSnowflakes.length];
+        const angle = Math.atan2(source.y - christmasSymbolCenterY, source.x - christmasSymbolCenterX);
+        const targetAngle = -Math.PI / 2 + (index / christmasWreathParticleCount) * Math.PI * 2;
+        const targetRadius = christmasWreathRadius * (.78 + Math.random() * .16);
         const colorRoll = Math.random();
         return {
           angle,
-          orbitRadiusX,
-          orbitRadiusY,
-          startX: centerX + Math.cos(angle) * orbitRadiusX,
-          startY: orbitCenterY + Math.sin(angle) * orbitRadiusY,
-          targetX: target.x,
-          targetY: target.y,
-          color: colorRoll < .28 ? "#ffd879" : colorRoll < .58 ? "#91e8ff" : "#f4fcff",
+          orbitRadiusX: Math.min(width * .22, 86),
+          orbitRadiusY: Math.min(height * .14, 108),
+          startX: source.x,
+          startY: source.y,
+          targetX: christmasSymbolCenterX + Math.cos(targetAngle) * targetRadius,
+          targetY: christmasSymbolCenterY + Math.sin(targetAngle) * targetRadius,
+          color: colorRoll < .24 ? "#ffd879" : colorRoll < .62 ? "#91e8ff" : "#f4fcff",
           size: Math.random() * 1.5 + 1,
           phase: Math.random() * Math.PI * 2
         };
       });
     }
 
-    function drawLuminousMultiPointStar(now, alpha) {
+    function drawChristmasWreath(now, alpha) {
       if (alpha <= 0) return;
       const pulse = 1 + Math.sin(now * .003) * .025;
-      const outerRadius = christmasSymbolOuterRadius * pulse;
-      const innerRadius = christmasSymbolInnerRadius * pulse;
+      const radius = christmasWreathRadius * pulse;
       const context = christmasSymbolContext;
 
       context.save();
       context.globalAlpha = alpha;
-      context.shadowColor = "#ffe9a8";
-      context.shadowBlur = 20;
+      context.shadowColor = "#b8efff";
+      context.shadowBlur = 18;
+      context.strokeStyle = "rgba(187, 238, 255, .58)";
+      context.lineWidth = Math.max(2, radius * .035);
       context.beginPath();
-      for (let point = 0; point < 24; point++) {
-        const radius = point % 2 === 0 ? outerRadius : innerRadius;
-        const angle = -Math.PI / 2 + point * Math.PI / 12;
-        const x = christmasSymbolCenterX + Math.cos(angle) * radius;
-        const y = christmasSymbolCenterY + Math.sin(angle) * radius;
-        if (point === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.closePath();
-
-      const gradient = context.createRadialGradient(
-        christmasSymbolCenterX,
-        christmasSymbolCenterY,
-        0,
-        christmasSymbolCenterX,
-        christmasSymbolCenterY,
-        outerRadius
-      );
-      gradient.addColorStop(0, "rgba(255, 255, 246, .34)");
-      gradient.addColorStop(.48, "rgba(155, 229, 255, .28)");
-      gradient.addColorStop(1, "rgba(255, 215, 121, .14)");
-      context.fillStyle = gradient;
-      context.fill();
-      context.lineWidth = 2;
-      context.strokeStyle = "rgba(255, 246, 208, .78)";
+      context.arc(christmasSymbolCenterX, christmasSymbolCenterY, radius * .78, 0, Math.PI * 2);
       context.stroke();
+
+      for (let index = 0; index < 28; index++) {
+        const angle = -Math.PI / 2 + (index / 28) * Math.PI * 2;
+        const leafX = christmasSymbolCenterX + Math.cos(angle) * radius * .78;
+        const leafY = christmasSymbolCenterY + Math.sin(angle) * radius * .78;
+        const leafLength = radius * .3;
+        const leafWidth = radius * .11;
+
+        context.save();
+        context.translate(leafX, leafY);
+        context.rotate(angle + Math.PI / 2);
+        context.fillStyle = index % 2 === 0
+          ? "rgba(49, 142, 91, .78)"
+          : "rgba(38, 119, 81, .82)";
+        context.strokeStyle = "rgba(193, 244, 205, .66)";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(-leafLength / 2, 0);
+        context.quadraticCurveTo(0, -leafWidth, leafLength / 2, 0);
+        context.quadraticCurveTo(0, leafWidth, -leafLength / 2, 0);
+        context.closePath();
+        context.fill();
+        context.stroke();
+        context.restore();
+      }
+
+      [-Math.PI * .22, Math.PI * .78, Math.PI * 1.22].forEach((angle) => {
+        const berryCenterX = christmasSymbolCenterX + Math.cos(angle) * radius * .78;
+        const berryCenterY = christmasSymbolCenterY + Math.sin(angle) * radius * .78;
+        [[-3, -2], [4, -1], [1, 4]].forEach(([offsetX, offsetY]) => {
+          context.fillStyle = "#d94b59";
+          context.shadowColor = "#ff8290";
+          context.shadowBlur = 7;
+          context.beginPath();
+          context.arc(berryCenterX + offsetX, berryCenterY + offsetY, Math.max(2.2, radius * .035), 0, Math.PI * 2);
+          context.fill();
+        });
+      });
+
+      const bowY = christmasSymbolCenterY + radius * .78;
+      context.shadowColor = "#ffd879";
+      context.shadowBlur = 10;
+      context.fillStyle = "#b9364b";
+      context.beginPath();
+      context.ellipse(christmasSymbolCenterX - radius * .09, bowY, radius * .13, radius * .075, -.5, 0, Math.PI * 2);
+      context.ellipse(christmasSymbolCenterX + radius * .09, bowY, radius * .13, radius * .075, .5, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#ef7a79";
+      context.lineWidth = 1.2;
+      context.beginPath();
+      context.moveTo(christmasSymbolCenterX - 2, bowY + 2);
+      context.lineTo(christmasSymbolCenterX - radius * .17, bowY + radius * .24);
+      context.lineTo(christmasSymbolCenterX - radius * .04, bowY + radius * .19);
+      context.moveTo(christmasSymbolCenterX + 2, bowY + 2);
+      context.lineTo(christmasSymbolCenterX + radius * .17, bowY + radius * .24);
+      context.lineTo(christmasSymbolCenterX + radius * .04, bowY + radius * .19);
+      context.stroke();
+      context.fillStyle = "#ffe5a0";
+      context.beginPath();
+      context.arc(christmasSymbolCenterX, bowY, Math.max(3, radius * .045), 0, Math.PI * 2);
+      context.fill();
       context.restore();
     }
 
     function finishChristmasSymbol() {
       christmasSymbolActive = false;
+      christmasSymbolSnowstorm = false;
       christmasSymbolParticles = [];
+      snowflakes = createSnowflakes(false);
       christmasSymbolContext.clearRect(0, 0, width, height);
       document.body.classList.remove("symbol-mode");
-      christmasSymbolStatus.textContent = "Ngôi sao Noel đã tỏa sáng! Đóng hiệu ứng rồi mở Hộp quà số 3 để xem thiệp nhé.";
+      christmasSymbolStatus.textContent = "Vòng nguyệt quế Noel đã tỏa sáng! Đóng hiệu ứng rồi mở Hộp quà số 3 để xem thiệp nhé.";
       christmasSymbolClose.hidden = false;
       christmasSymbolClose.focus();
     }
@@ -1475,21 +1521,22 @@
       const context = christmasSymbolContext;
       context.clearRect(0, 0, width, height);
       if (!christmasSymbolActive) return;
+      if (christmasSymbolSnowstorm) return;
 
-      const elapsed = now - christmasSymbolStartedAt;
+      const elapsed = now - christmasSymbolFormationStartedAt;
       const gatherEndsAt = christmasSymbolGatherDurationMs;
       const holdEndsAt = gatherEndsAt + christmasSymbolHoldDurationMs;
       const effectEndsAt = holdEndsAt + christmasSymbolFadeDurationMs;
       let gatherProgress = 1;
       let fadeProgress = 0;
-      let starAlpha = .55;
+      let wreathAlpha = .72;
 
       if (elapsed < gatherEndsAt) {
         gatherProgress = clamp(elapsed / gatherEndsAt);
-        starAlpha = clamp((gatherProgress - .42) / .58) * .3;
+        wreathAlpha = clamp((gatherProgress - .3) / .7) * .58;
       } else if (elapsed >= holdEndsAt) {
         fadeProgress = clamp((elapsed - holdEndsAt) / christmasSymbolFadeDurationMs);
-        starAlpha = .55 * (1 - fadeProgress);
+        wreathAlpha = .72 * (1 - fadeProgress);
       }
 
       if (elapsed >= effectEndsAt) {
@@ -1499,15 +1546,15 @@
 
       context.save();
       context.globalCompositeOperation = "source-over";
-      drawLuminousMultiPointStar(now, starAlpha);
+      drawChristmasWreath(now, wreathAlpha);
       christmasSymbolParticles.forEach((particle) => {
         let x;
         let y;
         let alpha = 1;
         if (elapsed < gatherEndsAt) {
           const progress = easeOutCubic(gatherProgress);
-          const swirlAngle = particle.angle + gatherProgress * Math.PI * 4;
-          const swirlAmount = Math.sin(gatherProgress * Math.PI) * .18;
+          const swirlAngle = particle.angle + gatherProgress * Math.PI * 5;
+          const swirlAmount = Math.sin(gatherProgress * Math.PI) * .3;
           x = particle.startX + (particle.targetX - particle.startX) * progress
             + Math.cos(swirlAngle) * particle.orbitRadiusX * swirlAmount;
           y = particle.startY + (particle.targetY - particle.startY) * progress
@@ -2263,7 +2310,7 @@
     }
 
     function animate(now) {
-      drawSnow();
+      drawSnow(now);
       drawTree3D(now);
       drawFireworks(now);
       drawChristmasSymbol(now);
@@ -2483,9 +2530,12 @@
     function startChristmasSymbol() {
       christmasSymbolActive = true;
       christmasSymbolStartedAt = performance.now();
-      initializeChristmasSymbolParticles();
+      christmasSymbolFormationStartedAt = 0;
+      christmasSymbolSnowstorm = true;
+      christmasSymbolParticles = [];
+      snowflakes = createSnowflakes(true);
       christmasSymbolHud.hidden = false;
-      christmasSymbolStatus.textContent = "Tuyết và bụi vàng đang xoáy quanh cây...";
+      christmasSymbolStatus.textContent = "Tuyết đang rơi dày quanh cây thông...";
       christmasSymbolClose.hidden = true;
       document.body.classList.add("symbol-mode", "gift-panel-open");
       activeGift = "symbol";
@@ -2506,7 +2556,7 @@
       if (giftIndex < 0) return;
       if (superFireworksDisplayUntil && performance.now() < superFireworksDisplayUntil) return;
       if (!christmasSymbolHud.hidden) {
-        showToast("Hãy chờ ngôi sao tỏa sáng xong rồi đóng hiệu ứng để mở tiếp nhé!");
+        showToast("Hãy chờ vòng nguyệt quế tỏa sáng xong rồi mở tiếp nhé!");
         return;
       }
 
