@@ -89,7 +89,7 @@
       transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
     }
 
-    .controls, .hint-top, .invitation {
+    .controls, .hint-top, .invitation, .gift-stage {
       opacity: 0;
       visibility: hidden;
       transition: opacity .7s ease, visibility .7s ease;
@@ -110,9 +110,14 @@
       visibility: visible;
     }
 
-    body.card-ready .invitation {
+    body.card-ready .gift-stage {
       opacity: 1;
       visibility: visible;
+    }
+
+    body.gift-panel-open .gift-stage {
+      opacity: .28;
+      pointer-events: none;
     }
 
     body.prompt-ready .open-prompt {
@@ -133,13 +138,21 @@
       transform: translate(-50%, -45%);
     }
 
+    body.card-ready .open-prompt {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -45%);
+    }
+
     .control-button:hover {
       background: rgba(112, 31, 44, .9);
       box-shadow: 0 0 22px rgba(255, 216, 121, .2);
       transform: translateY(-1px);
     }
 
-    .control-button:focus-visible, .invitation:focus-visible {
+    .control-button:focus-visible, .invitation:focus-visible, .gift-box:focus-visible,
+    .gift-panel button:focus-visible, .gift-panel input:focus-visible,
+    .gift-panel textarea:focus-visible, .snow-globe-hud button:focus-visible {
       outline: 3px solid #fff4d9;
       outline-offset: 4px;
     }
@@ -158,25 +171,407 @@
 
     .invitation {
       position: fixed;
-      z-index: 6;
-      top: 72px;
-      left: 22px;
-      width: min(162px, calc(50vw - 20px));
-      height: min(200px, 29vh);
+      z-index: 8;
+      top: 50%;
+      left: 50%;
+      width: min(440px, calc(100vw - 32px));
+      height: min(390px, 65vh);
       perspective: 1300px;
       cursor: pointer;
-      transition: top .85s cubic-bezier(.2, .8, .2, 1), left .85s cubic-bezier(.2, .8, .2, 1), transform .85s cubic-bezier(.2, .8, .2, 1);
+      transform: translate(-50%, calc(-50% + var(--card-start-y, 40px))) scale(.32);
+      pointer-events: none;
+      transition: opacity .35s ease, visibility .35s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
       -webkit-user-select: none;
       user-select: none;
     }
 
     .invitation.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .gift-stage {
+      position: fixed;
+      z-index: 6;
+      top: 60%;
+      left: 50%;
+      display: flex;
+      width: min(340px, calc(100vw - 28px));
+      align-items: flex-end;
+      justify-content: space-between;
+      transform: translateX(-50%);
+      pointer-events: none;
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+
+    .gift-box {
+      position: relative;
+      display: flex;
+      width: 82px;
+      min-height: 88px;
+      flex: 0 1 82px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+      font: inherit;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gift-box-art {
+      position: relative;
+      display: block;
+      width: 68px;
+      height: 57px;
+      filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .38));
+      transition: transform .2s ease, filter .2s ease;
+    }
+
+    .gift-box:hover .gift-box-art,
+    .gift-box:focus-visible .gift-box-art { transform: translateY(-4px); }
+
+    .gift-box-lid {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      left: 0;
+      width: 68px;
+      height: 13px;
+      border: 1px solid rgba(255, 237, 187, .8);
+      border-radius: 3px;
+      background: linear-gradient(110deg, #f8d877, #b57825 46%, #f7d275 72%, #a5671e);
+      transition: transform .4s ease;
+    }
+
+    .gift-box-body {
+      position: absolute;
+      bottom: 0;
+      left: 5px;
+      width: 58px;
+      height: 39px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 230, 177, .58);
+      border-radius: 2px 2px 5px 5px;
+      background: linear-gradient(105deg, #8b292e, #c5443b 48%, #76202b);
+    }
+
+    .gift-box-body::before,
+    .gift-box-lid::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 44%;
+      width: 12px;
+      background: linear-gradient(90deg, #d6a64f, #fff0a8 42%, #bb842c);
+      content: "";
+    }
+
+    .gift-box-bow {
+      position: absolute;
+      z-index: 3;
+      top: 2px;
+      left: 23px;
+      width: 22px;
+      height: 14px;
+      border: 3px solid #f6d579;
+      border-radius: 50% 50% 45% 45%;
+      transform: rotate(-17deg);
+    }
+
+    .gift-box-bow::after {
+      position: absolute;
+      top: -1px;
+      left: 8px;
+      width: 5px;
+      height: 11px;
+      border-radius: 3px;
+      background: #e8be62;
+      content: "";
+    }
+
+    .gift-box-icon {
+      position: absolute;
+      z-index: 4;
+      top: 24px;
+      left: 0;
+      width: 68px;
+      color: #fff3cc;
+      font: 700 16px/1 "Segoe UI Symbol", "Segoe UI", sans-serif;
+      text-align: center;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, .42);
+      pointer-events: none;
+    }
+
+    .gift-box[data-gift="invitation"] .gift-box-body {
+      background: linear-gradient(105deg, #98651d, #d3a33c 48%, #795015);
+    }
+
+    .gift-box[data-gift="snow-globe"] .gift-box-body {
+      background: linear-gradient(105deg, #15543f, #238365 48%, #104331);
+    }
+
+    .gift-box-lid { transform-origin: left bottom; }
+    .gift-box.is-open .gift-box-lid { transform: translateY(-8px) rotate(-17deg); }
+
+    .gift-box-order {
+      position: absolute;
+      top: -3px;
+      left: 5px;
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border: 1px solid rgba(255, 232, 183, .8);
+      border-radius: 50%;
+      background: rgba(26, 34, 36, .86);
+      color: #ffe4a0;
+      font: 700 .68rem "Segoe UI", Arial, sans-serif;
+    }
+
+    .gift-box-caption {
+      max-width: 90px;
+      margin-top: 5px;
+      color: #fff1d2;
+      font: 600 .68rem/1.1 "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      text-shadow: 0 2px 6px #050d1c, 0 1px 3px #050d1c;
+    }
+
+    .gift-order-note {
+      position: fixed;
+      z-index: 6;
+      top: calc(60% - 35px);
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+      margin: 0;
+      color: #ffe9b8;
+      font: 600 .78rem "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      text-shadow: 0 2px 6px #050d1c, 0 1px 3px #050d1c;
+      opacity: 0;
+      transform: translateX(-50%);
+      transition: opacity .5s ease;
+      pointer-events: none;
+    }
+
+    body.card-ready .gift-order-note { opacity: .88; }
+    body.invitation-opened .gift-order-note { opacity: 0; }
+
+    .gift-panel[hidden], .snow-globe-overlay[hidden], .snow-globe-surface[hidden],
+    .snow-globe-hud[hidden] { display: none; }
+
+    .gift-panel {
+      position: fixed;
+      z-index: 9;
       top: 50%;
       left: 50%;
-      width: min(440px, calc(100vw - 32px));
-      height: min(390px, 65vh);
-      transform: translate(-50%, -50%) scale(1.04);
+      width: min(390px, calc(100vw - 36px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 24px 20px 20px;
+      border: 1px solid rgba(255, 216, 121, .72);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, .1), transparent 55%),
+        linear-gradient(145deg, rgba(19, 39, 51, .97), rgba(7, 17, 29, .98));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .58), inset 0 0 0 4px rgba(255, 216, 121, .08);
+      color: var(--cream);
+      font-family: "Segoe UI", Arial, sans-serif;
+      transform: translate(-50%, -50%);
     }
+
+    .gift-panel h2 {
+      margin: 0 28px 8px;
+      color: #ffe4a0;
+      font: 600 1.25rem/1.25 Georgia, "Times New Roman", serif;
+      text-align: center;
+    }
+
+    .gift-panel p {
+      margin: 0 0 14px;
+      color: rgba(255, 244, 217, .82);
+      font-size: .9rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .gift-panel textarea {
+      display: block;
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 216, 121, .42);
+      border-radius: 10px;
+      background: rgba(3, 11, 20, .76);
+      color: var(--cream);
+      font: .95rem/1.4 "Segoe UI", Arial, sans-serif;
+    }
+
+    .gift-panel textarea::placeholder { color: rgba(255, 244, 217, .5); }
+
+    .gift-panel-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .gift-panel button {
+      min-height: 40px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255, 216, 121, .64);
+      border-radius: 999px;
+      background: rgba(112, 31, 44, .72);
+      color: var(--cream);
+      cursor: pointer;
+      font: 600 .88rem "Segoe UI", Arial, sans-serif;
+    }
+
+    .gift-panel button:hover { background: rgba(149, 42, 52, .9); }
+
+    .gift-panel .gift-panel-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      min-height: 34px;
+      padding: 0;
+      background: transparent;
+      font-size: 1.2rem;
+    }
+
+    .snow-globe-surface {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .snow-globe-hud {
+      position: fixed;
+      z-index: 7;
+      top: 82px;
+      left: 50%;
+      display: flex;
+      max-width: calc(100vw - 28px);
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transform: translateX(-50%);
+    }
+
+    .snow-globe-hud p {
+      flex-basis: 100%;
+      margin: 0;
+      color: #fff0cc;
+      font: 600 .85rem/1.4 "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      text-shadow: 0 2px 8px #050d1c;
+      pointer-events: none;
+    }
+
+    .snow-globe-hud button {
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 216, 121, .7);
+      border-radius: 999px;
+      background: rgba(8, 20, 33, .85);
+      color: var(--cream);
+      cursor: pointer;
+      font: 600 .8rem "Segoe UI", Arial, sans-serif;
+    }
+
+    .snow-globe-overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, rgba(196, 230, 255, .12), transparent 58%);
+      animation: globe-glow 2.8s ease-in-out infinite alternate;
+    }
+
+    #treeCanvas { transform-origin: 50% 72%; }
+    body.snow-globe-mode #treeCanvas { animation: tree-shake 2.8s ease-in-out infinite; }
+
+    @keyframes tree-shake {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(.45deg); }
+      55% { transform: rotate(-.5deg); }
+      78% { transform: rotate(.25deg); }
+    }
+
+    @keyframes globe-glow {
+      from { opacity: .45; }
+      to { opacity: 1; }
+    }
+
+    .wish-flight {
+      position: fixed;
+      z-index: 13;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: min(240px, 70vw);
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 226, 146, .82);
+      border-radius: 999px;
+      background: rgba(19, 38, 48, .92);
+      color: #fff3c8;
+      font: 600 .76rem/1.15 "Segoe UI", Arial, sans-serif;
+      box-shadow: 0 0 18px rgba(255, 216, 121, .7);
+      pointer-events: none;
+      animation: wish-flight .95s cubic-bezier(.22, .76, .28, 1) forwards;
+    }
+
+    .wish-flight-star { color: #ffe58d; font-size: 1.15rem; }
+
+    .wish-star {
+      position: fixed;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      color: #fff4ad;
+      font: 2rem/1 "Segoe UI Symbol", sans-serif;
+      text-shadow: 0 0 7px #fff, 0 0 18px #ffdb66, 0 0 34px #ffad35;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.3);
+      pointer-events: none;
+    }
+
+    .wish-star.is-landed { animation: wish-landed 1.1s ease-out forwards; }
+
+    @keyframes wish-flight {
+      to {
+        opacity: .15;
+        transform: translate(var(--flight-x), var(--flight-y)) scale(.25) rotate(560deg);
+      }
+    }
+
+    @keyframes wish-landed {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-35deg); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.55) rotate(12deg); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+    }
+
+    body.snow-globe-mode .gift-stage,
+    body.snow-globe-mode .gift-box,
+    body.snow-globe-mode .gift-order-note { pointer-events: none; }
 
     .card-inside {
       position: absolute;
@@ -467,8 +862,7 @@
       .hint-top { top: 22px; left: 15px; font-size: .58rem; letter-spacing: .12em; }
       .controls { top: 58px; right: 14px; gap: 7px; }
       .control-button { min-height: 39px; padding: 8px 11px; font-size: .8rem; }
-      .invitation { width: min(132px, 40vw); height: min(164px, 20vh); top: 112px; left: 14px; }
-      .invitation.open { top: 50%; left: 50%; width: min(320px, calc(100vw - 48px)); height: min(300px, 56vh); height: min(300px, 56dvh); transform: translate(-50%, -50%); }
+      .invitation.open { width: min(320px, calc(100vw - 48px)); height: min(300px, 56vh); height: min(300px, 56dvh); }
       .open-prompt { width: calc(100vw - 28px); }
       .card-inside { justify-content: flex-start; overflow-y: auto; padding: 12px 16px; }
       .portrait-frame { width: 100%; height: 126px; margin-bottom: 4px; }
@@ -476,10 +870,16 @@
       .card-title { font-size: 1.55rem; }
       .card-message { margin-top: 5px; font-size: .8rem; line-height: 1.35; }
       .signature { margin-top: 5px; font-size: .82rem; }
+      .gift-stage { width: min(300px, calc(100vw - 28px)); }
+      .gift-box { width: 76px; min-height: 80px; flex-basis: 76px; }
+      .gift-box-caption { max-width: 82px; font-size: .61rem; }
+      .gift-order-note { top: calc(60% - 31px); font-size: .69rem; }
+      .snow-globe-hud { top: 108px; }
+      .gift-panel { padding: 22px 16px 16px; }
     }
 
     @media (max-height: 650px) {
-      .invitation { height: min(164px, 26vh); }
+      .gift-stage { transform: translateX(-50%) scale(.88); transform-origin: top center; }
       .card-inside { padding-top: 12px; padding-bottom: 12px; }
       .portrait-frame { height: 112px; margin-bottom: 4px; }
       .card-message { margin-top: 5px; }
@@ -491,8 +891,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .cover-hint { animation-duration: 3s; }
-      .invitation, .card-cover, .toast, .control-button { transition-duration: .25s; }
+      .gift-stage, .invitation, .card-cover, .toast, .control-button, .gift-box-art { transition-duration: .25s; }
+      .snow-globe-overlay, #treeCanvas, .wish-flight, .wish-star, .gift-box-lid { animation-duration: .25s !important; }
     }
   </style>
 </head>
@@ -510,6 +910,24 @@
     <button class="control-button" id="music-button" type="button" aria-pressed="false">♫ Bật nhạc</button>
   </nav>
 
+  <p class="gift-order-note">Mở quà từ trái sang phải để có bất ngờ nhé!</p>
+  <div class="gift-stage" id="gift-stage" aria-label="Ba hộp quà Giáng Sinh">
+    <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1: Thả điều ước lên cây thông">
+      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
+      <span class="gift-box-order" aria-hidden="true">1</span>
+      <span class="gift-box-caption">Điều ước</span>
+    </button>
+    <button class="gift-box" type="button" data-gift="invitation" aria-expanded="false" aria-controls="invitation" aria-label="Mở hộp quà số 2: Thiệp Noel">
+      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✉</span></span>
+      <span class="gift-box-order" aria-hidden="true">2</span>
+      <span class="gift-box-caption">Thiệp Noel</span>
+    </button>
+    <button class="gift-box" type="button" data-gift="snow-globe" aria-expanded="false" aria-controls="snow-globe-hud snow-globe-overlay" aria-label="Mở hộp quà số 3: Quả cầu tuyết">
+      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">❄</span></span>
+      <span class="gift-box-order" aria-hidden="true">3</span>
+      <span class="gift-box-caption">Cầu tuyết</span>
+    </button>
+  </div>
   <article class="invitation" id="invitation" role="button" tabindex="0" aria-expanded="false" aria-label="Mở thiệp Giáng Sinh">
     <div class="card-inside">
       <div class="portrait-frame">
@@ -654,8 +1072,27 @@
       </div>
     </div>
   </article>
-  <p class="open-prompt" role="status" aria-live="polite">Hãy chạm vào thiệp ở góc trên bên trái để đọc những dòng tâm thư.</p>
+  <p class="open-prompt" role="status" aria-live="polite">Mở quà theo thứ tự từ trái sang phải để có bất ngờ nhé!</p>
 
+  <section class="gift-panel" id="wish-panel" role="dialog" aria-modal="true" aria-labelledby="wish-title" hidden>
+    <button class="gift-panel-close" type="button" data-close-gift aria-label="Đóng hộp điều ước">×</button>
+    <h2 id="wish-title">Thả điều ước lên cây thông</h2>
+    <p>Viết một điều ước nhỏ rồi gửi lên ngôi sao trên cây nhé.</p>
+    <form id="wish-form">
+      <textarea id="wish-input" maxlength="100" placeholder="Nhập điều ước Giáng sinh của bạn..." required></textarea>
+      <div class="gift-panel-actions">
+        <button type="submit">Gửi lên cây</button>
+      </div>
+    </form>
+  </section>
+  <div class="snow-globe-overlay" id="snow-globe-overlay" hidden></div>
+  <button class="snow-globe-surface" id="snow-globe-surface" type="button" aria-label="Chạm để làm tuyết rơi dày hơn" hidden></button>
+  <div class="snow-globe-hud" id="snow-globe-hud" hidden>
+    <p>Bão tuyết lung linh — chạm màn hình để tuyết rơi dày hơn!</p>
+    <button id="motion-button" type="button" hidden>Cho phép lắc điện thoại</button>
+    <button id="snow-globe-close" type="button">Đóng quả cầu tuyết</button>
+  </div>
+  <div class="wish-star" id="wish-star" aria-hidden="true">✦</div>
   <audio id="music" loop preload="none"></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -667,6 +1104,16 @@
     const fireworksCanvas = document.querySelector("#fireworks");
     const fireworksContext = fireworksCanvas.getContext("2d");
     const invitation = document.querySelector("#invitation");
+    const giftStage = document.querySelector("#gift-stage");
+    const giftButtons = Array.from(document.querySelectorAll(".gift-box"));
+    const wishPanel = document.querySelector("#wish-panel");
+    const wishInput = document.querySelector("#wish-input");
+    const wishStar = document.querySelector("#wish-star");
+    const snowGlobeOverlay = document.querySelector("#snow-globe-overlay");
+    const snowGlobeSurface = document.querySelector("#snow-globe-surface");
+    const snowGlobeHud = document.querySelector("#snow-globe-hud");
+    const motionButton = document.querySelector("#motion-button");
+    const giftOrderNote = document.querySelector(".gift-order-note");
     const music = document.querySelector("#music");
     const musicButton = document.querySelector("#music-button");
     const toast = document.querySelector("#toast");
@@ -765,6 +1212,7 @@
     let height = window.innerHeight;
     let pixelRatio = 1;
     let snowflakes = [];
+    let snowBursts = [];
     let rockets = [];
     let sparks = [];
     let fireworkFlashes = [];
@@ -773,6 +1221,42 @@
     let musicStartAttempt = 0;
     let toastTimer;
     let lastAutoFirework = 0;
+    let openedGiftCount = 0;
+    let activeGift = "";
+    let snowGlobeMode = false;
+    let snowAudioContext;
+    let lastSnowBellAt = 0;
+    let lastShakeAt = 0;
+    let wishStarTimer;
+
+    function getTreeLayout() {
+      const isSmallScreen = width <= 560;
+      const isShortScreen = height <= 650;
+      const cardHeight = isShortScreen
+        ? Math.min(195, height * .3)
+        : isSmallScreen
+          ? Math.min(195, height * .25)
+          : Math.max(165, Math.min(195, height * .24));
+      const cardBottom = isSmallScreen ? 12 : 14;
+      const cardTop = height - cardHeight - cardBottom;
+      const treeTop = width <= 560
+        ? Math.max(145, height * .16)
+        : Math.max(48, height * .1);
+      const availableHeight = Math.max(100, (cardTop - treeTop - 48) / 1.17);
+      const treeHeight = Math.min(height * .52, width * .76, 460, availableHeight);
+      return { treeTop, treeHeight, centerX: width / 2, baseY: treeTop + treeHeight };
+    }
+
+    function updateGiftStageLayout() {
+      const { treeTop, treeHeight, baseY, centerX } = getTreeLayout();
+      const top = Math.max(118, Math.min(height - 96, baseY - 54));
+      giftStage.style.top = `${top}px`;
+      giftStage.style.width = `${Math.min(width - 28, Math.max(210, treeHeight * .44 + 80))}px`;
+      invitation.style.setProperty("--card-start-y", `${top + 44 - height / 2}px`);
+      giftOrderNote.style.top = `${Math.max(84, top - 29)}px`;
+      wishStar.style.left = `${centerX}px`;
+      wishStar.style.top = `${Math.max(28, treeTop - 12)}px`;
+    }
 
     function resizeCanvas() {
       width = window.innerWidth;
@@ -787,25 +1271,34 @@
         canvas.getContext("2d").setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       });
 
-      snowflakes = Array.from({ length: Math.min(175, Math.floor(width / 5)) }, () => ({
+      const snowflakeCount = snowGlobeMode
+        ? Math.min(420, Math.max(220, Math.floor(width * .7)))
+        : Math.min(175, Math.floor(width / 5));
+      snowflakes = Array.from({ length: snowflakeCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 2.2 + .55,
-        speed: Math.random() * .75 + .35,
-        drift: (Math.random() - .5) * .55,
-        phase: Math.random() * Math.PI * 2
+        radius: snowGlobeMode ? Math.random() * 2.9 + .7 : Math.random() * 2.2 + .55,
+        speed: snowGlobeMode ? Math.random() * 2.1 + .8 : Math.random() * .75 + .35,
+        drift: (Math.random() - .5) * (snowGlobeMode ? 1.1 : .55),
+        phase: Math.random() * Math.PI * 2,
+        gold: snowGlobeMode && Math.random() < .24
       }));
+      updateGiftStageLayout();
     }
 
-    function drawSnow() {
+    function drawSnow(now) {
       snowContext.clearRect(0, 0, width, height);
-      snowContext.fillStyle = "rgba(255, 250, 239, .86)";
       snowflakes.forEach((flake) => {
+        const shimmer = snowGlobeMode ? .62 + (Math.sin(now * .006 + flake.phase) + 1) * .19 : .86;
+        snowContext.globalAlpha = shimmer;
+        snowContext.fillStyle = snowGlobeMode && flake.gold ? "#ffd879" : "#fffaf0";
+        snowContext.shadowColor = snowGlobeMode && flake.gold ? "#ffd879" : "#dff4ff";
+        snowContext.shadowBlur = snowGlobeMode ? flake.radius * 2.5 : 0;
         snowContext.beginPath();
         snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         snowContext.fill();
-        flake.y += flake.speed;
-        flake.x += flake.drift + Math.sin(flake.y / 50 + flake.phase) * .23;
+        flake.y += flake.speed * (snowGlobeMode ? 1.3 : 1);
+        flake.x += flake.drift + Math.sin(flake.y / 50 + flake.phase) * (snowGlobeMode ? .42 : .23);
         if (flake.y > height + 5) {
           flake.y = -5;
           flake.x = Math.random() * width;
@@ -813,6 +1306,78 @@
         if (flake.x < -5) flake.x = width + 5;
         if (flake.x > width + 5) flake.x = -5;
       });
+      snowContext.globalAlpha = 1;
+      snowContext.shadowBlur = 0;
+
+      snowBursts = snowBursts.filter((flake) => now - flake.born < flake.life);
+      snowBursts.forEach((flake) => {
+        const life = 1 - (now - flake.born) / flake.life;
+        snowContext.globalAlpha = life;
+        snowContext.fillStyle = flake.gold ? "#ffd879" : "#fffaf0";
+        snowContext.shadowColor = snowContext.fillStyle;
+        snowContext.shadowBlur = flake.gold ? 14 : 7;
+        snowContext.beginPath();
+        snowContext.arc(flake.x, flake.y, flake.radius * (.6 + life * .5), 0, Math.PI * 2);
+        snowContext.fill();
+        flake.x += flake.vx;
+        flake.y += flake.vy;
+        flake.vy += .025;
+      });
+      snowContext.globalAlpha = 1;
+      snowContext.shadowBlur = 0;
+    }
+
+    function boostSnow(x, y) {
+      for (let index = 0; index < 28; index++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 1.5;
+        snowBursts.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          radius: Math.random() * 2.5 + 1.3,
+          born: performance.now(),
+          life: 1300 + Math.random() * 900,
+          gold: Math.random() < .3
+        });
+      }
+      playSnowBell(false);
+    }
+
+    function playSnowBell(chime) {
+      if (typeof window.AudioContext !== "function") return;
+      if (!snowAudioContext) snowAudioContext = new window.AudioContext();
+      const context = snowAudioContext;
+      const now = performance.now();
+      if (!chime && now - lastSnowBellAt < 420) return;
+      lastSnowBellAt = now;
+
+      const playNotes = () => {
+        const notes = chime ? [880, 1174, 1568] : [1174];
+        notes.forEach((frequency, index) => {
+          const startAt = context.currentTime + index * .16;
+          const oscillator = context.createOscillator();
+          const volume = context.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, startAt);
+          volume.gain.setValueAtTime(.0001, startAt);
+          volume.gain.exponentialRampToValueAtTime(.035, startAt + .025);
+          volume.gain.exponentialRampToValueAtTime(.0001, startAt + .65);
+          oscillator.connect(volume);
+          volume.connect(context.destination);
+          oscillator.start(startAt);
+          oscillator.stop(startAt + .68);
+        });
+      };
+
+      if (context.state === "suspended") {
+        void context.resume().then(playNotes).catch((error) => {
+          console.error("Could not resume the snow globe chime audio.", error);
+          showToast("Không thể phát tiếng chuông trên thiết bị này.");
+        });
+        return;
+      }
+      playNotes();
     }
 
     function drawStar(context, x, y, outerRadius, color, glow) {
@@ -1343,21 +1908,7 @@
 
     function drawTree3D(now) {
       treeContext.clearRect(0, 0, width, height);
-      const isSmallScreen = width <= 560;
-      const isShortScreen = height <= 650;
-      const cardHeight = isShortScreen
-        ? Math.min(195, height * .3)
-        : isSmallScreen
-          ? Math.min(195, height * .25)
-          : Math.max(165, Math.min(195, height * .24));
-      const cardBottom = isSmallScreen ? 12 : 14;
-      const cardTop = height - cardHeight - cardBottom;
-      const treeTop = width <= 560
-        ? Math.max(145, height * .16)
-        : Math.max(48, height * .1);
-      const availableHeight = Math.max(100, (cardTop - treeTop - 48) / 1.17);
-      const treeHeight = Math.min(height * .52, width * .76, 460, availableHeight);
-      const centerX = width / 2;
+      const { treeTop, treeHeight, centerX, baseY } = getTreeLayout();
       const radius = treeHeight * .4;
       const rotation = now * .00024;
       treeRotationCosine = Math.cos(rotation);
@@ -1374,7 +1925,6 @@
       }
 
       const overall = easeOutCubic(progress);
-      const baseY = treeTop + treeHeight;
       drawTreeSilhouette(centerX, treeTop, treeHeight, radius, overall);
       drawTreeDust(centerX, treeTop, treeHeight, radius, overall, now);
       drawTreeLeaves(centerX, treeTop, treeHeight, radius, rotation, progress, now);
@@ -1383,16 +1933,6 @@
       drawTreeSparkles(centerX, treeTop, treeHeight, radius, rotation, overall);
       drawTreeBase(centerX, baseY, radius, overall, now);
       drawTreeStar(centerX, treeTop, treeHeight, progress, now);
-
-      if (progress > .72) {
-        const giftProgress = easeOutCubic(clamp((progress - .72) / .28));
-        const giftY = baseY + 6;
-        const giftWidth = Math.max(38, treeHeight * .22);
-        const giftHeight = Math.max(30, treeHeight * .14);
-        drawTreeGift(centerX - radius * .55, giftY, giftWidth, giftHeight * .82, "#a51f35", giftProgress);
-        drawTreeGift(centerX, giftY + 2, giftWidth * 1.08, giftHeight, "#bd8b28", giftProgress);
-        drawTreeGift(centerX + radius * .55, giftY, giftWidth, giftHeight * .82, "#176747", giftProgress);
-      }
     }
 
     function explode(rocket, now) {
@@ -1555,7 +2095,7 @@
     }
 
     function animate(now) {
-      drawSnow();
+      drawSnow(now);
       drawTree3D(now);
       drawFireworks(now);
       requestAnimationFrame(animate);
@@ -1641,11 +2181,16 @@
       invitation.setAttribute("aria-label", isOpen ? "Gập thiệp Giáng Sinh" : "Mở thiệp Giáng Sinh");
 
       if (isOpen) {
+        activeGift = "invitation";
+        document.body.classList.add("gift-panel-open");
         document.body.classList.add("invitation-opened");
         startCardTypewriter();
       } else {
+        activeGift = "";
+        document.body.classList.remove("gift-panel-open");
         stopCardTypewriter();
       }
+      updateGiftButtonStates();
 
       if (isOpen && playOpenEffects) {
         launchFirework(width * .32, height * .2);
@@ -1655,7 +2200,147 @@
     }
 
     function toggleInvitation() {
-      setInvitationOpen(!invitation.classList.contains("open"), true);
+      if (invitation.classList.contains("open")) {
+        setInvitationOpen(false, false);
+        document.querySelector('[data-gift="invitation"]').focus();
+      }
+    }
+
+    function updateGiftButtonStates() {
+      giftButtons.forEach((button) => {
+        const isActive = button.dataset.gift === activeGift;
+        button.setAttribute("aria-expanded", String(isActive));
+        button.classList.toggle("is-open", isActive);
+      });
+    }
+
+    function showWishPanel() {
+      activeGift = "wish";
+      wishPanel.hidden = false;
+      document.body.classList.add("gift-panel-open", "invitation-opened");
+      updateGiftButtonStates();
+      wishInput.focus();
+    }
+
+    function closeWishPanel(returnFocus) {
+      wishPanel.hidden = true;
+      if (activeGift === "wish") activeGift = "";
+      document.body.classList.remove("gift-panel-open");
+      updateGiftButtonStates();
+      if (returnFocus) document.querySelector('[data-gift="wish"]').focus();
+    }
+
+    function launchWish(text) {
+      const wishButton = document.querySelector('[data-gift="wish"]');
+      const bounds = wishButton.getBoundingClientRect();
+      const startX = bounds.left + bounds.width / 2;
+      const startY = bounds.top + bounds.height / 2;
+      const { centerX, treeTop } = getTreeLayout();
+      const targetY = Math.max(28, treeTop - 12);
+      const flight = document.createElement("div");
+      const star = document.createElement("span");
+      const wishText = document.createElement("span");
+      flight.className = "wish-flight";
+      star.className = "wish-flight-star";
+      star.textContent = "✦";
+      wishText.textContent = text.slice(0, 34);
+      flight.append(star, wishText);
+      flight.style.left = `${startX}px`;
+      flight.style.top = `${startY}px`;
+      flight.style.setProperty("--flight-x", `${centerX - startX}px`);
+      flight.style.setProperty("--flight-y", `${targetY - startY}px`);
+      document.body.append(flight);
+      flight.addEventListener("animationend", () => {
+        flight.remove();
+        wishStar.classList.remove("is-landed");
+        wishStar.style.left = `${centerX}px`;
+        wishStar.style.top = `${targetY}px`;
+        void wishStar.offsetWidth;
+        wishStar.classList.add("is-landed");
+        window.clearTimeout(wishStarTimer);
+        wishStarTimer = window.setTimeout(() => wishStar.classList.remove("is-landed"), 5000);
+      }, { once: true });
+    }
+
+    function setSnowGlobeMode(isEnabled) {
+      snowGlobeMode = isEnabled;
+      document.body.classList.toggle("snow-globe-mode", isEnabled);
+      document.body.classList.toggle("gift-panel-open", isEnabled);
+      snowGlobeOverlay.hidden = !isEnabled;
+      snowGlobeSurface.hidden = !isEnabled;
+      snowGlobeHud.hidden = !isEnabled;
+      resizeCanvas();
+      if (!isEnabled) {
+        activeGift = "";
+        updateGiftButtonStates();
+        return;
+      }
+
+      activeGift = "snow-globe";
+      document.body.classList.add("invitation-opened");
+      updateGiftButtonStates();
+      const motionAvailable = typeof window.DeviceMotionEvent !== "undefined";
+      motionButton.hidden = !motionAvailable;
+      boostSnow(width / 2, height * .62);
+      playSnowBell(true);
+      document.querySelector("#snow-globe-close").focus();
+    }
+
+    function openGift(gift) {
+      const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
+      if (giftIndex < 0) return;
+      if (snowGlobeMode && gift !== "snow-globe") {
+        showToast("Đóng quả cầu tuyết trước rồi mở tiếp món quà nhé!");
+        return;
+      }
+
+      if (giftIndex > openedGiftCount) {
+        showToast("Mở quà từ trái sang phải để có bất ngờ nhé!");
+        return;
+      }
+      if (giftIndex === openedGiftCount) openedGiftCount++;
+
+      if (gift === "wish") {
+        showWishPanel();
+      } else if (gift === "invitation") {
+        setInvitationOpen(true, true);
+        invitation.focus();
+      } else {
+        setSnowGlobeMode(true);
+      }
+    }
+
+    async function enableMotionControls() {
+      const motionEvent = window.DeviceMotionEvent;
+      if (!motionEvent) {
+        showToast("Thiết bị này không hỗ trợ cảm biến chuyển động.");
+        return;
+      }
+      try {
+        if (typeof motionEvent.requestPermission === "function") {
+          const permission = await motionEvent.requestPermission();
+          if (permission !== "granted") {
+            showToast("Chưa được cấp quyền cảm biến. Bạn vẫn có thể chạm màn hình để làm tuyết rơi.");
+            return;
+          }
+        }
+        window.addEventListener("devicemotion", handleDeviceMotion, { passive: true });
+        motionButton.hidden = true;
+        showToast("Đã bật cảm biến lắc điện thoại.");
+      } catch (error) {
+        console.error("Could not enable device motion for snow globe mode.", error);
+        showToast("Không bật được cảm biến. Hãy chạm màn hình để làm tuyết rơi.");
+      }
+    }
+
+    function handleDeviceMotion(event) {
+      const acceleration = event.acceleration;
+      if (!acceleration || acceleration.x === null || acceleration.y === null || acceleration.z === null) return;
+      const strength = Math.hypot(acceleration.x, acceleration.y, acceleration.z);
+      const now = performance.now();
+      if (strength < 12 || now - lastShakeAt < 1200) return;
+      lastShakeAt = now;
+      boostSnow(width / 2, height * .58);
     }
 
     portrait.addEventListener("load", () => { portraitFallback.hidden = true; });
@@ -1687,6 +2372,42 @@
         toggleInvitation();
       }
     });
+    giftButtons.forEach((button) => {
+      button.addEventListener("click", () => openGift(button.dataset.gift));
+    });
+    document.querySelectorAll("[data-close-gift]").forEach((button) => {
+      button.addEventListener("click", () => closeWishPanel(true));
+    });
+    document.querySelector("#wish-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const wish = wishInput.value.trim();
+      if (!wish) {
+        wishInput.focus();
+        return;
+      }
+      launchWish(wish);
+      wishInput.value = "";
+      closeWishPanel(true);
+      showToast("Điều ước của bạn đang bay lên cây thông!");
+    });
+    snowGlobeSurface.addEventListener("click", (event) => boostSnow(event.clientX, event.clientY));
+    document.querySelector("#snow-globe-close").addEventListener("click", () => {
+      setSnowGlobeMode(false);
+      document.querySelector('[data-gift="snow-globe"]').focus();
+    });
+    motionButton.addEventListener("click", enableMotionControls);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (!wishPanel.hidden) {
+        closeWishPanel(true);
+      } else if (invitation.classList.contains("open")) {
+        setInvitationOpen(false, false);
+        document.querySelector('[data-gift="invitation"]').focus();
+      } else if (snowGlobeMode) {
+        setSnowGlobeMode(false);
+        document.querySelector('[data-gift="snow-globe"]').focus();
+      }
+    });
 
     document.querySelector("#firework-button").addEventListener("click", launchRandomFirework);
     musicButton.addEventListener("click", toggleMusic);
@@ -1695,7 +2416,7 @@
       void startMusic(false);
     }, true);
     document.addEventListener("pointerdown", (event) => {
-      if (event.target.closest(".controls, .invitation")) return;
+      if (event.target.closest(".controls, .invitation, .gift-stage, .gift-panel, .snow-globe-hud, .snow-globe-surface")) return;
       launchFirework(event.clientX, event.clientY);
     });
     void startMusic(false);
