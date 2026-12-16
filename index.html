@@ -228,97 +228,53 @@
     .gift-box-art {
       position: relative;
       display: block;
-      width: 68px;
-      height: 57px;
-      filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .38));
+      width: 82px;
+      height: 66px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 7px rgba(0, 0, 0, .48));
       transition: transform .2s ease, filter .2s ease;
     }
 
     .gift-box:hover .gift-box-art,
-    .gift-box:focus-visible .gift-box-art { transform: translateY(-4px); }
+    .gift-box:focus-visible .gift-box-art {
+      filter: drop-shadow(0 11px 9px rgba(0, 0, 0, .56));
+      transform: translateY(-4px) scale(1.035);
+    }
+
+    .gift-box[data-gift="wish"] {
+      --gift-front: #b3343f;
+      --gift-side: #73202a;
+      --gift-top: #d15a55;
+      --gift-lid-front: #c24848;
+      --gift-lid-side: #84252d;
+      --gift-lid-top: #dc7068;
+    }
+
+    .gift-box[data-gift="snow-globe"] {
+      --gift-front: #23795b;
+      --gift-side: #124635;
+      --gift-top: #39a377;
+      --gift-lid-front: #2e8b67;
+      --gift-lid-side: #19533f;
+      --gift-lid-top: #54b685;
+    }
+
+    .gift-box[data-gift="invitation"] {
+      --gift-front: #b47a2c;
+      --gift-side: #704817;
+      --gift-top: #dfa84a;
+      --gift-lid-front: #cf9237;
+      --gift-lid-side: #86571c;
+      --gift-lid-top: #f0c269;
+    }
 
     .gift-box-lid {
-      position: absolute;
-      z-index: 2;
-      top: 12px;
-      left: 0;
-      width: 68px;
-      height: 13px;
-      border: 1px solid rgba(255, 237, 187, .8);
-      border-radius: 3px;
-      background: linear-gradient(110deg, #f8d877, #b57825 46%, #f7d275 72%, #a5671e);
-      transition: transform .4s ease;
+      transform-box: fill-box;
+      transform-origin: 50% 80%;
+      transition: transform .48s cubic-bezier(.2, .8, .2, 1);
     }
 
-    .gift-box-body {
-      position: absolute;
-      bottom: 0;
-      left: 5px;
-      width: 58px;
-      height: 39px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 230, 177, .58);
-      border-radius: 2px 2px 5px 5px;
-      background: linear-gradient(105deg, #8b292e, #c5443b 48%, #76202b);
-    }
-
-    .gift-box-body::before,
-    .gift-box-lid::after {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 44%;
-      width: 12px;
-      background: linear-gradient(90deg, #d6a64f, #fff0a8 42%, #bb842c);
-      content: "";
-    }
-
-    .gift-box-bow {
-      position: absolute;
-      z-index: 3;
-      top: 2px;
-      left: 23px;
-      width: 22px;
-      height: 14px;
-      border: 3px solid #f6d579;
-      border-radius: 50% 50% 45% 45%;
-      transform: rotate(-17deg);
-    }
-
-    .gift-box-bow::after {
-      position: absolute;
-      top: -1px;
-      left: 8px;
-      width: 5px;
-      height: 11px;
-      border-radius: 3px;
-      background: #e8be62;
-      content: "";
-    }
-
-    .gift-box-icon {
-      position: absolute;
-      z-index: 4;
-      top: 24px;
-      left: 0;
-      width: 68px;
-      color: #fff3cc;
-      font: 700 16px/1 "Segoe UI Symbol", "Segoe UI", sans-serif;
-      text-align: center;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, .42);
-      pointer-events: none;
-    }
-
-    .gift-box[data-gift="invitation"] .gift-box-body {
-      background: linear-gradient(105deg, #98651d, #d3a33c 48%, #795015);
-    }
-
-    .gift-box[data-gift="snow-globe"] .gift-box-body {
-      background: linear-gradient(105deg, #15543f, #238365 48%, #104331);
-    }
-
-    .gift-box-lid { transform-origin: left bottom; }
-    .gift-box.is-open .gift-box-lid { transform: translateY(-8px) rotate(-17deg); }
+    .gift-box.is-open .gift-box-lid { transform: translateY(-9px) rotate(-16deg); }
 
     .gift-box-order {
       position: absolute;
@@ -871,7 +827,8 @@
       .card-message { margin-top: 5px; font-size: .8rem; line-height: 1.35; }
       .signature { margin-top: 5px; font-size: .82rem; }
       .gift-stage { width: min(300px, calc(100vw - 28px)); }
-      .gift-box { width: 76px; min-height: 80px; flex-basis: 76px; }
+      .gift-box { width: 76px; min-height: 82px; flex-basis: 76px; }
+      .gift-box-art { width: 72px; height: 58px; }
       .gift-box-caption { max-width: 82px; font-size: .61rem; }
       .gift-order-note { top: calc(60% - 31px); font-size: .69rem; }
       .snow-globe-hud { top: 108px; }
@@ -910,20 +867,111 @@
     <button class="control-button" id="music-button" type="button" aria-pressed="false">♫ Bật nhạc</button>
   </nav>
 
+  <svg class="gift-illustration-library" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <linearGradient id="gift-ribbon-satin" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#9a6827"/>
+        <stop offset=".23" stop-color="#e2bb67"/>
+        <stop offset=".48" stop-color="#fff0b0"/>
+        <stop offset=".72" stop-color="#c8913e"/>
+        <stop offset="1" stop-color="#f8dc91"/>
+      </linearGradient>
+      <linearGradient id="gift-bow-satin" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff0b8"/>
+        <stop offset=".42" stop-color="#e3b454"/>
+        <stop offset="1" stop-color="#9d682a"/>
+      </linearGradient>
+      <filter id="gift-box-shadow" x="-25%" y="-25%" width="150%" height="170%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.8"/>
+        <feOffset dy="2"/>
+        <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+        <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
   <p class="gift-order-note" role="status" aria-live="polite">Hãy mở Hộp quà số 1 để bắt đầu nhé!</p>
   <div class="gift-stage" id="gift-stage" aria-label="Ba hộp quà Giáng Sinh">
     <button class="gift-box" type="button" data-gift="wish" aria-expanded="false" aria-controls="wish-panel" aria-label="Mở hộp quà số 1">
-      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
+      <svg class="gift-box-art" viewBox="0 0 112 90" aria-hidden="true">
+        <ellipse cx="55" cy="81" rx="39" ry="5" fill="#02070b" opacity=".42"/>
+        <g filter="url(#gift-box-shadow)">
+          <path d="M18 37 42 27h48L66 37z" fill="var(--gift-top)"/>
+          <path d="M18 37h48v38H18z" fill="var(--gift-front)"/>
+          <path d="m66 37 24-10v38L66 75z" fill="var(--gift-side)"/>
+          <path d="M20 40v32" fill="none" stroke="#fff4d8" stroke-opacity=".18" stroke-width="1.2"/>
+          <path d="m69 40 0 31" fill="none" stroke="#fff4d8" stroke-opacity=".12" stroke-width="1"/>
+          <path d="M37 37h9v38h-9z" fill="url(#gift-ribbon-satin)"/>
+          <path d="m66 37 5-2v36l-5 4z" fill="url(#gift-ribbon-satin)"/>
+          <g class="gift-box-lid">
+            <path d="m11 29 28-11 55 1-28 12z" fill="var(--gift-lid-top)"/>
+            <path d="M11 29h55v10H11z" fill="var(--gift-lid-front)"/>
+            <path d="m66 29 28-10v10L66 39z" fill="var(--gift-lid-side)"/>
+            <path d="m37 22 9-3v20h-9z" fill="url(#gift-ribbon-satin)"/>
+            <path d="M13 30h51" fill="none" stroke="#fff6d8" stroke-opacity=".28" stroke-width="1"/>
+            <path d="M51 24c-9-12-19-11-20-4-1 6 8 9 21 9 9-12 20-12 21-5 1 6-8 9-21 9" fill="none" stroke="#845521" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M52 25c-8-10-15-9-16-5 0 4 7 6 16 6m2-1c8-10 15-9 16-5 0 4-7 6-16 6" fill="none" stroke="url(#gift-bow-satin)" stroke-width="4.3" stroke-linecap="round"/>
+            <path d="m53 26-7 9 7-1 3-7 5 7 6-1-8-8z" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/>
+            <ellipse cx="54" cy="25" rx="4.4" ry="3.3" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-width=".7"/>
+            <ellipse cx="53" cy="24" rx="1.2" ry=".7" fill="#fff5ce" opacity=".8"/>
+          </g>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">1</span>
       <span class="gift-box-caption">Hộp quà số 1</span>
     </button>
     <button class="gift-box" type="button" data-gift="snow-globe" aria-expanded="false" aria-controls="snow-globe-hud snow-globe-overlay" aria-label="Mở hộp quà số 2">
-      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
+      <svg class="gift-box-art" viewBox="0 0 112 90" aria-hidden="true">
+        <ellipse cx="55" cy="81" rx="39" ry="5" fill="#02070b" opacity=".42"/>
+        <g filter="url(#gift-box-shadow)">
+          <path d="M18 37 42 27h48L66 37z" fill="var(--gift-top)"/>
+          <path d="M18 37h48v38H18z" fill="var(--gift-front)"/>
+          <path d="m66 37 24-10v38L66 75z" fill="var(--gift-side)"/>
+          <path d="M20 40v32" fill="none" stroke="#fff4d8" stroke-opacity=".18" stroke-width="1.2"/>
+          <path d="m69 40 0 31" fill="none" stroke="#fff4d8" stroke-opacity=".12" stroke-width="1"/>
+          <path d="M37 37h9v38h-9z" fill="url(#gift-ribbon-satin)"/>
+          <path d="m66 37 5-2v36l-5 4z" fill="url(#gift-ribbon-satin)"/>
+          <g class="gift-box-lid">
+            <path d="m11 29 28-11 55 1-28 12z" fill="var(--gift-lid-top)"/>
+            <path d="M11 29h55v10H11z" fill="var(--gift-lid-front)"/>
+            <path d="m66 29 28-10v10L66 39z" fill="var(--gift-lid-side)"/>
+            <path d="m37 22 9-3v20h-9z" fill="url(#gift-ribbon-satin)"/>
+            <path d="M13 30h51" fill="none" stroke="#fff6d8" stroke-opacity=".28" stroke-width="1"/>
+            <path d="M51 24c-9-12-19-11-20-4-1 6 8 9 21 9 9-12 20-12 21-5 1 6-8 9-21 9" fill="none" stroke="#845521" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M52 25c-8-10-15-9-16-5 0 4 7 6 16 6m2-1c8-10 15-9 16-5 0 4-7 6-16 6" fill="none" stroke="url(#gift-bow-satin)" stroke-width="4.3" stroke-linecap="round"/>
+            <path d="m53 26-7 9 7-1 3-7 5 7 6-1-8-8z" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/>
+            <ellipse cx="54" cy="25" rx="4.4" ry="3.3" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-width=".7"/>
+            <ellipse cx="53" cy="24" rx="1.2" ry=".7" fill="#fff5ce" opacity=".8"/>
+          </g>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">2</span>
       <span class="gift-box-caption">Hộp quà số 2</span>
     </button>
     <button class="gift-box" type="button" data-gift="invitation" aria-expanded="false" aria-controls="invitation" aria-label="Mở hộp quà số 3">
-      <span class="gift-box-art" aria-hidden="true"><span class="gift-box-bow"></span><span class="gift-box-lid"></span><span class="gift-box-body"></span><span class="gift-box-icon">✦</span></span>
+      <svg class="gift-box-art" viewBox="0 0 112 90" aria-hidden="true">
+        <ellipse cx="55" cy="81" rx="39" ry="5" fill="#02070b" opacity=".42"/>
+        <g filter="url(#gift-box-shadow)">
+          <path d="M18 37 42 27h48L66 37z" fill="var(--gift-top)"/>
+          <path d="M18 37h48v38H18z" fill="var(--gift-front)"/>
+          <path d="m66 37 24-10v38L66 75z" fill="var(--gift-side)"/>
+          <path d="M20 40v32" fill="none" stroke="#fff4d8" stroke-opacity=".18" stroke-width="1.2"/>
+          <path d="m69 40 0 31" fill="none" stroke="#fff4d8" stroke-opacity=".12" stroke-width="1"/>
+          <path d="M37 37h9v38h-9z" fill="url(#gift-ribbon-satin)"/>
+          <path d="m66 37 5-2v36l-5 4z" fill="url(#gift-ribbon-satin)"/>
+          <g class="gift-box-lid">
+            <path d="m11 29 28-11 55 1-28 12z" fill="var(--gift-lid-top)"/>
+            <path d="M11 29h55v10H11z" fill="var(--gift-lid-front)"/>
+            <path d="m66 29 28-10v10L66 39z" fill="var(--gift-lid-side)"/>
+            <path d="m37 22 9-3v20h-9z" fill="url(#gift-ribbon-satin)"/>
+            <path d="M13 30h51" fill="none" stroke="#fff6d8" stroke-opacity=".28" stroke-width="1"/>
+            <path d="M51 24c-9-12-19-11-20-4-1 6 8 9 21 9 9-12 20-12 21-5 1 6-8 9-21 9" fill="none" stroke="#845521" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M52 25c-8-10-15-9-16-5 0 4 7 6 16 6m2-1c8-10 15-9 16-5 0 4-7 6-16 6" fill="none" stroke="url(#gift-bow-satin)" stroke-width="4.3" stroke-linecap="round"/>
+            <path d="m53 26-7 9 7-1 3-7 5 7 6-1-8-8z" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/>
+            <ellipse cx="54" cy="25" rx="4.4" ry="3.3" fill="url(#gift-bow-satin)" stroke="#a87532" stroke-width=".7"/>
+            <ellipse cx="53" cy="24" rx="1.2" ry=".7" fill="#fff5ce" opacity=".8"/>
+          </g>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">3</span>
       <span class="gift-box-caption">Hộp quà số 3</span>
     </button>
