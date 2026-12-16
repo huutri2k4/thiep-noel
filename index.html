@@ -177,7 +177,7 @@
       font-size: 1.25rem;
     }
 
-    .invitation:not(.open) .card-cover { padding: 8px; }
+    .invitation:not(.open) .card-cover { padding: 8px 8px 14px; }
 
     .invitation:not(.open) .cover-label {
       font-size: clamp(.75rem, 2.1vw, 1rem);
@@ -206,14 +206,27 @@
       justify-content: center;
       padding: 18px 28px;
       overflow: hidden;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
+      border: 2px solid #d5aa5c;
+      border-radius: 16px;
       background:
-        radial-gradient(circle at 50% 0, rgba(255, 216, 121, .2), transparent 38%),
-        linear-gradient(145deg, #fff5dc, #f1dfb8);
-      box-shadow: 0 22px 65px rgba(0, 0, 0, .48), inset 0 0 0 5px rgba(165, 31, 53, .13);
+        radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, .86), transparent 48%),
+        radial-gradient(circle at 100% 100%, rgba(201, 151, 72, .12), transparent 34%),
+        linear-gradient(145deg, #fff8e8, #f0dfbd);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, .5),
+        inset 0 0 0 5px rgba(255, 255, 255, .42),
+        inset 0 0 0 7px rgba(165, 31, 53, .1);
       color: #382225;
       text-align: center;
+      scrollbar-color: #c79748 rgba(165, 31, 53, .08);
+      scrollbar-width: thin;
+    }
+
+    .card-inside::-webkit-scrollbar { width: 5px; }
+    .card-inside::-webkit-scrollbar-track { background: rgba(165, 31, 53, .08); }
+    .card-inside::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: linear-gradient(#e4c477, #a96739);
     }
 
     .card-inside > * {
@@ -248,16 +261,25 @@
 
     .card-inside::before, .card-inside::after {
       position: absolute;
-      width: 96px;
-      height: 96px;
-      border: 1px solid rgba(165, 31, 53, .2);
+      width: 112px;
+      height: 112px;
+      border: 1px solid rgba(165, 31, 53, .16);
       border-radius: 50%;
       content: "";
       pointer-events: none;
     }
 
-    .card-inside::before { top: -66px; left: -52px; }
-    .card-inside::after { right: -52px; bottom: -66px; }
+    .card-inside::before {
+      top: -76px;
+      left: -68px;
+      box-shadow: 0 0 0 6px rgba(199, 151, 72, .08), 0 0 0 12px rgba(199, 151, 72, .05);
+    }
+
+    .card-inside::after {
+      right: -68px;
+      bottom: -76px;
+      box-shadow: 0 0 0 6px rgba(199, 151, 72, .08), 0 0 0 12px rgba(199, 151, 72, .05);
+    }
 
     .portrait-frame {
       position: relative;
@@ -270,8 +292,8 @@
       place-items: center;
       border: 3px solid #c79748;
       border-radius: 50%;
-      background: #e8d2a5;
-      box-shadow: 0 4px 16px rgba(81, 46, 26, .2);
+      background: radial-gradient(circle at 35% 28%, #fff8e8, #e8d2a5 72%);
+      box-shadow: 0 5px 18px rgba(81, 46, 26, .2), 0 0 0 5px rgba(199, 151, 72, .12);
     }
 
     .portrait-frame img {
@@ -323,12 +345,17 @@
       display: grid;
       padding: 18px;
       place-items: center;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
+      border: 2px solid #f4d68e;
+      border-radius: 16px;
       background:
-        radial-gradient(circle at 50% 40%, rgba(240, 104, 93, .26), transparent 40%),
-        linear-gradient(145deg, #c32b43, #821426 90%);
-      box-shadow: inset 0 0 0 5px rgba(255, 216, 121, .14), 0 16px 38px rgba(0, 0, 0, .34);
+        radial-gradient(ellipse at 50% 0, rgba(255, 222, 164, .22), transparent 55%),
+        radial-gradient(circle at 12% 90%, rgba(255, 216, 121, .13), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, .12), transparent 34%),
+        linear-gradient(145deg, #bc263f 0%, #951a32 48%, #681124 100%);
+      box-shadow:
+        inset 0 0 0 4px rgba(255, 216, 121, .2),
+        inset 0 0 24px rgba(40, 4, 14, .22),
+        0 16px 38px rgba(0, 0, 0, .38);
       transform: rotateY(0deg);
       transform-origin: left center;
       transition: transform .9s cubic-bezier(.2, .8, .2, 1), box-shadow .5s ease;
@@ -337,12 +364,25 @@
 
     .card-cover::before {
       position: absolute;
-      inset: 12px;
-      border: 1px solid rgba(255, 216, 121, .55);
-      border-radius: 7px;
+      inset: 8px;
+      border: 1px solid rgba(255, 224, 159, .68);
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 3px rgba(255, 216, 121, .08);
       content: "";
       pointer-events: none;
     }
+
+    .card-cover::after {
+      position: absolute;
+      top: 13px;
+      right: 15px;
+      color: rgba(255, 226, 165, .68);
+      content: "✦";
+      font: .75rem/1 "Segoe UI", Arial, sans-serif;
+      pointer-events: none;
+    }
+
+    .card-cover > div { position: relative; z-index: 1; }
 
     .cover-decoration {
       position: relative;
@@ -351,26 +391,35 @@
       height: 64px;
       margin: 0 auto 8px;
       place-items: center;
-      border: 1px solid rgba(255, 216, 121, .78);
+      border: 1px solid rgba(255, 225, 160, .9);
       border-radius: 50%;
       color: #ffe39a;
       font-size: 2.1rem;
-      text-shadow: 0 0 18px rgba(255, 216, 121, .85);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .22), transparent 55%),
+        linear-gradient(145deg, rgba(255, 229, 174, .12), rgba(75, 7, 23, .2));
+      box-shadow:
+        0 0 0 4px rgba(255, 216, 121, .09),
+        0 0 24px rgba(255, 216, 121, .22),
+        inset 0 1px 5px rgba(255, 255, 255, .16);
+      text-shadow: 0 0 16px rgba(255, 216, 121, .95), 0 2px 3px rgba(80, 14, 25, .6);
     }
 
     .cover-label {
       margin: 0;
-      color: #fff2d6;
+      color: #fff4dc;
       font-size: clamp(1.3rem, 4vw, 1.8rem);
       font-weight: 400;
-      letter-spacing: .03em;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, .24);
+      letter-spacing: .04em;
+      text-shadow: 0 1px 0 rgba(255, 231, 179, .28), 0 3px 12px rgba(0, 0, 0, .36);
     }
 
     .cover-hint {
       margin: 7px 0 0;
-      color: #ffe2a5;
+      color: #ffe7b5;
       font: 600 .85rem "Segoe UI", Arial, sans-serif;
+      letter-spacing: .015em;
+      text-shadow: 0 1px 5px rgba(35, 3, 10, .45);
       animation: blink 1.35s ease-in-out infinite;
     }
 
