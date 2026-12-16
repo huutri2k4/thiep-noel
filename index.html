@@ -261,6 +261,8 @@
       box-shadow: 0 0 16px rgba(255, 216, 121, .7);
     }
 
+    .gift-box[data-gift="snow-globe"] .gift-box-order { top: 35px; }
+
     .gift-box-caption {
       position: absolute;
       bottom: 0;
@@ -801,6 +803,7 @@
       .gift-pile-art { bottom: 12px; height: calc(100% - 12px); }
       .gift-box { min-height: 126px; }
       .gift-box-order { top: 36px; }
+      .gift-box[data-gift="snow-globe"] .gift-box-order { top: 31px; }
       .gift-box-caption { font-size: .61rem; }
       .gift-order-note { top: calc(60% - 31px); font-size: .69rem; }
       .snow-globe-hud { top: 108px; }
@@ -931,9 +934,9 @@
         </g>
       </defs>
       <ellipse cx="210" cy="146" rx="191" ry="12" fill="url(#gift-ground-glow)"/>
-      <use href="#gift-box-master" x="-1" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
-      <use href="#gift-box-master" x="270" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
-      <use href="#gift-box-master" x="134.5" y="36" width="151" height="129" filter="url(#gift-box-shadow)"/>
+      <use href="#gift-box-master" x="9.5" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
+      <use href="#gift-box-master" x="259.5" y="36" width="151" height="129" filter="url(#gift-box-shadow)" opacity=".96"/>
+      <use href="#gift-box-master" x="134.5" y="29" width="151" height="129" filter="url(#gift-box-shadow)"/>
       <g fill="#ffe5a0" opacity=".72">
         <circle cx="18" cy="134" r="1.2"/><circle cx="37" cy="145" r=".9"/>
         <circle cx="387" cy="138" r="1.1"/><circle cx="404" cy="146" r=".8"/>
