@@ -283,18 +283,22 @@
 
     .portrait-frame {
       position: relative;
-      display: grid;
-      width: 86px;
-      height: 86px;
+      display: block;
+      width: min(355px, 100%);
+      height: clamp(125px, 25vh, 170px);
       flex: 0 0 auto;
-      margin: 0 0 10px;
+      margin: 0 0 6px;
       overflow: hidden;
-      place-items: center;
-      border: 3px solid #c79748;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 28%, #fff8e8, #e8d2a5 72%);
-      box-shadow: 0 5px 18px rgba(81, 46, 26, .2), 0 0 0 5px rgba(199, 151, 72, .12);
+      border: 1px solid rgba(164, 119, 59, .18);
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 12% 25%, rgba(176, 199, 191, .22), transparent 28%),
+        radial-gradient(circle at 85% 72%, rgba(173, 199, 184, .2), transparent 32%),
+        linear-gradient(145deg, rgba(255, 255, 255, .42), rgba(235, 222, 195, .24));
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .32);
     }
+
+    .portrait-fallback { display: block; width: 100%; height: 100%; }
 
     .portrait-frame img {
       position: absolute;
@@ -302,9 +306,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: inherit;
     }
-
-    .portrait-fallback { font-size: 2.5rem; }
 
     .card-kicker {
       margin: 0 0 5px;
@@ -494,8 +497,7 @@
       .invitation.open { top: 50%; left: 50%; width: min(320px, calc(100vw - 48px)); height: min(300px, 56vh); height: min(300px, 56dvh); transform: translate(-50%, -50%); }
       .open-prompt { width: calc(100vw - 28px); }
       .card-inside { justify-content: flex-start; overflow-y: auto; padding: 12px 16px; }
-      .portrait-frame { width: 58px; height: 58px; margin-bottom: 5px; }
-      .portrait-fallback { font-size: 1.9rem; }
+      .portrait-frame { width: 100%; height: 126px; margin-bottom: 4px; }
       .card-kicker { margin-bottom: 3px; font-size: .58rem; letter-spacing: .12em; }
       .card-title { font-size: 1.55rem; }
       .card-message { margin-top: 5px; font-size: .8rem; line-height: 1.35; }
@@ -505,7 +507,7 @@
     @media (max-height: 650px) {
       .invitation { height: min(132px, 18vh); }
       .card-inside { padding-top: 12px; padding-bottom: 12px; }
-      .portrait-frame { width: 64px; height: 64px; margin-bottom: 5px; }
+      .portrait-frame { height: 112px; margin-bottom: 4px; }
       .card-message { margin-top: 5px; }
       .signature { margin-top: 5px; }
     }
@@ -537,10 +539,61 @@
   <article class="invitation" id="invitation" role="button" tabindex="0" aria-expanded="false" aria-label="Mở thiệp Giáng Sinh">
     <div class="card-inside">
       <div class="portrait-frame">
-        <span class="portrait-fallback" aria-hidden="true">🎄</span>
+        <svg class="portrait-fallback" viewBox="0 0 360 180" role="img" aria-label="Hai người tuyết quàng khăn đỏ giữa tuyết và lá thông">
+          <g fill="#fffdf7" opacity=".8">
+            <circle cx="34" cy="33" r="2"/><circle cx="71" cy="86" r="1.7"/><circle cx="108" cy="25" r="1.5"/>
+            <circle cx="251" cy="34" r="1.8"/><circle cx="316" cy="76" r="2"/><circle cx="283" cy="132" r="1.5"/>
+            <path d="M53 51v10m-5-5h10M302 23v10m-5-5h10M88 129v8m-4-4h8"/>
+          </g>
+          <g fill="none" stroke="#315c46" stroke-linecap="round" stroke-width="3">
+            <path d="M17 35q33 12 55 42M343 28q-29 12-51 43"/>
+            <path d="m31 38-13-8m19 15-2-14m9 20 12-10m-4 18 17-4M328 34l13-8m-19 15 2-14m-9 20-12-10m4 18-17-4"/>
+          </g>
+          <g fill="#a93236">
+            <circle cx="34" cy="40" r="4"/><circle cx="48" cy="53" r="3.5"/><circle cx="326" cy="36" r="4"/>
+            <circle cx="311" cy="49" r="3.5"/><circle cx="322" cy="55" r="3"/>
+          </g>
+          <ellipse cx="145" cy="132" rx="35" ry="9" fill="#b9c9c0" opacity=".48"/>
+          <ellipse cx="214" cy="132" rx="35" ry="9" fill="#b9c9c0" opacity=".48"/>
+          <g stroke="#d7c9ae" stroke-width="1.5">
+            <ellipse cx="145" cy="108" rx="28" ry="31" fill="#fffdf7"/>
+            <circle cx="145" cy="69" r="22" fill="#fffdf7"/>
+            <ellipse cx="213" cy="108" rx="29" ry="32" fill="#fffdf7"/>
+            <circle cx="213" cy="69" r="22" fill="#fffdf7"/>
+          </g>
+          <g fill="#352b29">
+            <circle cx="138" cy="67" r="1.8"/><circle cx="151" cy="67" r="1.8"/>
+            <circle cx="205" cy="67" r="1.8"/><circle cx="218" cy="67" r="1.8"/>
+            <circle cx="145" cy="101" r="2"/><circle cx="145" cy="112" r="2"/><circle cx="145" cy="123" r="2"/>
+            <circle cx="213" cy="101" r="2"/><circle cx="213" cy="112" r="2"/><circle cx="213" cy="123" r="2"/>
+          </g>
+          <path d="m157 73 13 4-13 4zM225 73l13 4-13 4z" fill="#d97839"/>
+          <path d="M128 82q17 8 34 0l-2 9q-16 7-30 0zM196 82q17 8 34 0l-2 9q-16 7-30 0z" fill="#a8323a"/>
+          <path d="m132 87-7 24 8 2 9-21m58-5-4 25 8 2 8-23" fill="#a8323a"/>
+          <path d="M126 52h38l-4-19h-29z" fill="#332b2b"/>
+          <path d="M129 45h34v6h-34z" fill="#8e302f"/>
+          <path d="m194 50 19-25 19 25z" fill="#47714f"/>
+          <path d="M198 46h30v6h-30z" fill="#a8323a"/>
+          <circle cx="213" cy="25" r="4" fill="#a8323a"/>
+          <g stroke="#a57a44" stroke-width="1.4">
+            <path d="M121 145h45v25h-45z" fill="#8c3d35"/>
+            <path d="M139 145h8v25h-8z" fill="#e1bd70"/>
+            <path d="M135 139h17v7h-17z" fill="#bb7950"/>
+            <path d="M194 150h42v20h-42z" fill="#4a7252"/>
+            <path d="M210 150h7v20h-7z" fill="#e1bd70"/>
+            <path d="M207 144h13v6h-13z" fill="#a8323a"/>
+          </g>
+          <g fill="#a8323a">
+            <path d="m119 138 8-9 8 9-8 7zM144 137l8-9 8 9-8 7z"/>
+          </g>
+          <g fill="#d8c18d">
+            <path d="m179 28 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+            <path d="m265 102 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+          </g>
+        </svg>
         <img id="portrait" data-src="" alt="Ảnh trang trí cho thiệp" hidden>
       </div>
-      <p class="card-kicker">Gửi em lời chúc ấm áp</p>
+      <p class="card-kicker">Một mùa đông thật ấm áp</p>
       <h1 class="card-title" aria-label="Chúc Mừng Giáng Sinh!">
         <span class="title-line">Chúc Mừng</span>
         <span class="title-line">Giáng Sinh!</span>
