@@ -123,7 +123,11 @@
       pointer-events: none;
     }
 
-    body.all-gifts-opened .gift-stage,
+    body.all-gifts-opened .gift-stage {
+      opacity: 1;
+      visibility: visible;
+    }
+
     body.all-gifts-opened .gift-order-note {
       opacity: 0;
       visibility: hidden;
@@ -258,13 +262,17 @@
       height: auto;
       overflow: visible;
       transform-origin: 50% 88%;
-      transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .7s ease;
+      transition:
+        transform .8s cubic-bezier(.2, .8, .2, 1),
+        opacity .55s ease .18s,
+        filter .55s ease;
       pointer-events: none;
     }
 
     .gift-box.is-opened .gift-box-lid {
-      filter: drop-shadow(0 0 8px rgba(255, 216, 121, .5));
-      transform: translate(-7px, -27px) rotate(-22deg);
+      filter: drop-shadow(0 0 8px rgba(255, 216, 121, 0));
+      opacity: 0;
+      transform: translate(10px, -72px) rotate(34deg) scale(.82);
     }
 
     .gift-box-order {
