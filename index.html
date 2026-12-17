@@ -134,6 +134,13 @@
       pointer-events: none;
     }
 
+    body.super-fireworks-mode .gift-stage,
+    body.super-fireworks-mode .gift-order-note {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     body.prompt-ready .open-prompt {
       opacity: 1;
       visibility: visible;
@@ -1218,8 +1225,8 @@
     const treeHoldDuration = 12000;
     const treeRevealFireworkIntervalMs = 700;
     const promptDelayAfterCardMs = 1200;
-    const superFireworksLaunchDurationMs = 5200;
-    const superFireworksDisplayDurationMs = 7000;
+    const superFireworksLaunchDurationMs = 9000;
+    const superFireworksDisplayDurationMs = 10000;
     const superFireworkIntervalMs = 260;
     const isSmallScreen = window.matchMedia("(max-width: 560px)").matches;
     const typewriterSpeedMs = isSmallScreen ? 24 : 42;
