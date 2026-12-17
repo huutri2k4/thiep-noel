@@ -1215,7 +1215,8 @@
     const particleRevealDuration = 3000;
     const treeBuildDelay = treeBlackDuration + particleRevealDuration;
     const treeBuildDuration = 3600;
-    const treeHoldDuration = 6000;
+    const treeHoldDuration = 12000;
+    const treeRevealFireworkIntervalMs = 700;
     const promptDelayAfterCardMs = 1200;
     const superFireworksLaunchDurationMs = 5200;
     const superFireworksDisplayDurationMs = 7000;
@@ -1311,6 +1312,7 @@
     let sparks = [];
     let fireworkFlashes = [];
     let lastFireworkFrameAt = 0;
+    let nextTreeRevealFireworkAt = 0;
     let musicEnabled = false;
     let musicStartAttempt = 0;
     let toastTimer;
@@ -2273,6 +2275,7 @@
         : 1;
       lastFireworkFrameAt = now;
       const automaticStart = treeBuildStartedAt + treeBuildDelay + treeBuildDuration;
+      const treeRevealFireworksEnd = automaticStart + treeHoldDuration;
       if (superFireworksDisplayUntil && now >= superFireworksDisplayUntil) {
         const shouldReopenSignalPanel = signalPanelReturnAfterFireworks;
         signalPanelReturnAfterFireworks = false;
@@ -2292,7 +2295,16 @@
         nextSuperFireworkAt = now + superFireworkIntervalMs;
       }
 
-      if (!superFireworksDisplayUntil && now >= automaticStart && now - lastAutoFirework > 2100 + Math.random() * 1500) {
+      if (!superFireworksDisplayUntil
+        && now >= automaticStart
+        && now < treeRevealFireworksEnd
+        && now >= nextTreeRevealFireworkAt) {
+        launchRandomFirework();
+        nextTreeRevealFireworkAt = now + treeRevealFireworkIntervalMs;
+        lastAutoFirework = now;
+      } else if (!superFireworksDisplayUntil
+        && now >= treeRevealFireworksEnd
+        && now - lastAutoFirework > 2100 + Math.random() * 1500) {
         launchRandomFirework();
         lastAutoFirework = now;
       }
