@@ -123,6 +123,13 @@
       pointer-events: none;
     }
 
+    body.all-gifts-opened .gift-stage,
+    body.all-gifts-opened .gift-order-note {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     body.prompt-ready .open-prompt {
       opacity: 1;
       visibility: visible;
@@ -240,6 +247,24 @@
       font: inherit;
       pointer-events: auto;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .gift-box-lid {
+      position: absolute;
+      z-index: 3;
+      top: 28px;
+      left: 5%;
+      width: 90%;
+      height: auto;
+      overflow: visible;
+      transform-origin: 50% 88%;
+      transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .7s ease;
+      pointer-events: none;
+    }
+
+    .gift-box.is-opened .gift-box-lid {
+      filter: drop-shadow(0 0 8px rgba(255, 216, 121, .5));
+      transform: translate(-7px, -27px) rotate(-22deg);
     }
 
     .gift-box-order {
@@ -802,6 +827,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .gift-stage, .invitation, .card-cover, .toast, .control-button { transition-duration: .25s; }
+      .gift-box-lid { transition-duration: .25s; }
       #treeCanvas, .signal-particle { animation-duration: .25s !important; }
     }
   </style>
@@ -886,30 +912,11 @@
           <path d="m102 52 24-19v49l-24 19z" fill="url(#gift-paper-speckle)" opacity=".27"/>
           <path d="M14 54v49m4-49v47" fill="none" stroke="#fff1c8" stroke-opacity=".3"/>
           <path d="m94 53 0 50" fill="none" stroke="#fff4d2" stroke-opacity=".3" stroke-width="1.2"/>
-          <path d="M48 27h17l30 22H78z" fill="url(#gift-ribbon-red)"/>
-          <path d="M48 38h17v71H48z" fill="url(#gift-ribbon-red)"/>
+          <path d="M48 49h17v60H48z" fill="url(#gift-ribbon-red)"/>
           <path d="m99 49 6-5v60l-6 5z" fill="url(#gift-ribbon-red)"/>
           <path d="M13 70h86v11H13z" fill="url(#gift-ribbon-red)"/>
           <path d="m99 70 30-23v11L99 81z" fill="url(#gift-ribbon-red)"/>
           <path d="M51 40h3v66h-3zM16 72h78" fill="none" stroke="#ffb28e" stroke-opacity=".48" stroke-width="1.1"/>
-          <path d="m10 37 30-24h95l-31 24z" fill="url(#gift-paper-top)"/>
-          <path d="M10 37h94v13H10z" fill="url(#gift-lid-front)"/>
-          <path d="m104 37 31-24v13l-31 24z" fill="url(#gift-paper-side)"/>
-          <path d="M14 40h87" fill="none" stroke="#fff3cd" stroke-opacity=".6" stroke-width="1.4"/>
-          <path d="M20 45h78" fill="none" stroke="#9d6627" stroke-opacity=".2" stroke-width=".8"/>
-          <path d="m48 14 17 0 31 23H78z" fill="url(#gift-ribbon-red)"/>
-          <path d="M48 37h17v13H48z" fill="url(#gift-ribbon-red)"/>
-          <path d="m104 37 6-5v13l-6 5z" fill="url(#gift-ribbon-red)"/>
-          <path d="M12 40h92v5H12z" fill="url(#gift-ribbon-red)"/>
-          <path d="M15 41h87" fill="none" stroke="#ff9a83" stroke-opacity=".55" stroke-width="1"/>
-          <g class="gift-bow">
-            <path d="M69 30C52 18 37 14 35 23c-2 8 13 12 35 11M70 30c17-13 34-17 36-8 2 8-13 12-36 12" fill="none" stroke="#6b1324" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
-            <path d="M69 28C54 17 42 16 40 22c-1 5 12 8 29 10M70 28c15-11 27-12 29-6 1 5-12 8-29 10" fill="none" stroke="url(#gift-bow-red)" stroke-width="6.4" stroke-linecap="round"/>
-            <path d="m67 32-13 18 14-5 5-13m1 0 11 18-14-4-1-14" fill="url(#gift-bow-red)" stroke="#791628" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
-            <path d="M67 32c-7 9-9 13-11 16m17-16c4 7 8 12 11 16" fill="none" stroke="#ff9b82" stroke-opacity=".55" stroke-width="1.2"/>
-            <ellipse cx="70" cy="30" rx="6.3" ry="5.2" fill="url(#gift-bow-red)" stroke="#711322" stroke-width="1"/>
-            <ellipse cx="68" cy="28.5" rx="1.8" ry="1.1" fill="#ffc0a0" opacity=".8"/>
-          </g>
         </g>
       </defs>
       <ellipse cx="210" cy="146" rx="191" ry="12" fill="url(#gift-ground-glow)"/>
@@ -922,14 +929,74 @@
       </g>
     </svg>
     <button class="gift-box" type="button" data-gift="signal" aria-expanded="false" aria-controls="signal-panel" aria-label="Mở hộp quà số 1">
+      <svg class="gift-box-lid" viewBox="0 0 140 52" aria-hidden="true" focusable="false">
+        <path d="m10 37 30-24h95l-31 24z" fill="url(#gift-paper-top)"/>
+        <path d="M10 37h94v13H10z" fill="url(#gift-lid-front)"/>
+        <path d="m104 37 31-24v13l-31 24z" fill="url(#gift-paper-side)"/>
+        <path d="M14 40h87" fill="none" stroke="#fff3cd" stroke-opacity=".6" stroke-width="1.4"/>
+        <path d="M20 45h78" fill="none" stroke="#9d6627" stroke-opacity=".2" stroke-width=".8"/>
+        <path d="m48 14 17 0 31 23H78z" fill="url(#gift-ribbon-red)"/>
+        <path d="M48 37h17v13H48z" fill="url(#gift-ribbon-red)"/>
+        <path d="m104 37 6-5v13l-6 5z" fill="url(#gift-ribbon-red)"/>
+        <path d="M12 40h92v5H12z" fill="url(#gift-ribbon-red)"/>
+        <path d="M15 41h87" fill="none" stroke="#ff9a83" stroke-opacity=".55" stroke-width="1"/>
+        <g>
+          <path d="M69 30C52 18 37 14 35 23c-2 8 13 12 35 11M70 30c17-13 34-17 36-8 2 8-13 12-36 12" fill="none" stroke="#6b1324" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
+          <path d="M69 28C54 17 42 16 40 22c-1 5 12 8 29 10M70 28c15-11 27-12 29-6 1 5-12 8-29 10" fill="none" stroke="url(#gift-bow-red)" stroke-width="6.4" stroke-linecap="round"/>
+          <path d="m67 32-13 18 14-5 5-13m1 0 11 18-14-4-1-14" fill="url(#gift-bow-red)" stroke="#791628" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M67 32c-7 9-9 13-11 16m17-16c4 7 8 12 11 16" fill="none" stroke="#ff9b82" stroke-opacity=".55" stroke-width="1.2"/>
+          <ellipse cx="70" cy="30" rx="6.3" ry="5.2" fill="url(#gift-bow-red)" stroke="#711322" stroke-width="1"/>
+          <ellipse cx="68" cy="28.5" rx="1.8" ry="1.1" fill="#ffc0a0" opacity=".8"/>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">1</span>
       <span class="gift-box-caption">Hộp quà số 1</span>
     </button>
     <button class="gift-box" type="button" data-gift="symbol" aria-expanded="false" aria-controls="christmas-symbol-hud" aria-label="Mở hộp quà số 2">
+      <svg class="gift-box-lid" viewBox="0 0 140 52" aria-hidden="true" focusable="false">
+        <path d="m10 37 30-24h95l-31 24z" fill="url(#gift-paper-top)"/>
+        <path d="M10 37h94v13H10z" fill="url(#gift-lid-front)"/>
+        <path d="m104 37 31-24v13l-31 24z" fill="url(#gift-paper-side)"/>
+        <path d="M14 40h87" fill="none" stroke="#fff3cd" stroke-opacity=".6" stroke-width="1.4"/>
+        <path d="M20 45h78" fill="none" stroke="#9d6627" stroke-opacity=".2" stroke-width=".8"/>
+        <path d="m48 14 17 0 31 23H78z" fill="url(#gift-ribbon-red)"/>
+        <path d="M48 37h17v13H48z" fill="url(#gift-ribbon-red)"/>
+        <path d="m104 37 6-5v13l-6 5z" fill="url(#gift-ribbon-red)"/>
+        <path d="M12 40h92v5H12z" fill="url(#gift-ribbon-red)"/>
+        <path d="M15 41h87" fill="none" stroke="#ff9a83" stroke-opacity=".55" stroke-width="1"/>
+        <g>
+          <path d="M69 30C52 18 37 14 35 23c-2 8 13 12 35 11M70 30c17-13 34-17 36-8 2 8-13 12-36 12" fill="none" stroke="#6b1324" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
+          <path d="M69 28C54 17 42 16 40 22c-1 5 12 8 29 10M70 28c15-11 27-12 29-6 1 5-12 8-29 10" fill="none" stroke="url(#gift-bow-red)" stroke-width="6.4" stroke-linecap="round"/>
+          <path d="m67 32-13 18 14-5 5-13m1 0 11 18-14-4-1-14" fill="url(#gift-bow-red)" stroke="#791628" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M67 32c-7 9-9 13-11 16m17-16c4 7 8 12 11 16" fill="none" stroke="#ff9b82" stroke-opacity=".55" stroke-width="1.2"/>
+          <ellipse cx="70" cy="30" rx="6.3" ry="5.2" fill="url(#gift-bow-red)" stroke="#711322" stroke-width="1"/>
+          <ellipse cx="68" cy="28.5" rx="1.8" ry="1.1" fill="#ffc0a0" opacity=".8"/>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">2</span>
       <span class="gift-box-caption">Hộp quà số 2</span>
     </button>
     <button class="gift-box" type="button" data-gift="invitation" aria-expanded="false" aria-controls="invitation" aria-label="Mở hộp quà số 3">
+      <svg class="gift-box-lid" viewBox="0 0 140 52" aria-hidden="true" focusable="false">
+        <path d="m10 37 30-24h95l-31 24z" fill="url(#gift-paper-top)"/>
+        <path d="M10 37h94v13H10z" fill="url(#gift-lid-front)"/>
+        <path d="m104 37 31-24v13l-31 24z" fill="url(#gift-paper-side)"/>
+        <path d="M14 40h87" fill="none" stroke="#fff3cd" stroke-opacity=".6" stroke-width="1.4"/>
+        <path d="M20 45h78" fill="none" stroke="#9d6627" stroke-opacity=".2" stroke-width=".8"/>
+        <path d="m48 14 17 0 31 23H78z" fill="url(#gift-ribbon-red)"/>
+        <path d="M48 37h17v13H48z" fill="url(#gift-ribbon-red)"/>
+        <path d="m104 37 6-5v13l-6 5z" fill="url(#gift-ribbon-red)"/>
+        <path d="M12 40h92v5H12z" fill="url(#gift-ribbon-red)"/>
+        <path d="M15 41h87" fill="none" stroke="#ff9a83" stroke-opacity=".55" stroke-width="1"/>
+        <g>
+          <path d="M69 30C52 18 37 14 35 23c-2 8 13 12 35 11M70 30c17-13 34-17 36-8 2 8-13 12-36 12" fill="none" stroke="#6b1324" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>
+          <path d="M69 28C54 17 42 16 40 22c-1 5 12 8 29 10M70 28c15-11 27-12 29-6 1 5-12 8-29 10" fill="none" stroke="url(#gift-bow-red)" stroke-width="6.4" stroke-linecap="round"/>
+          <path d="m67 32-13 18 14-5 5-13m1 0 11 18-14-4-1-14" fill="url(#gift-bow-red)" stroke="#791628" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M67 32c-7 9-9 13-11 16m17-16c4 7 8 12 11 16" fill="none" stroke="#ff9b82" stroke-opacity=".55" stroke-width="1.2"/>
+          <ellipse cx="70" cy="30" rx="6.3" ry="5.2" fill="url(#gift-bow-red)" stroke="#711322" stroke-width="1"/>
+          <ellipse cx="68" cy="28.5" rx="1.8" ry="1.1" fill="#ffc0a0" opacity=".8"/>
+        </g>
+      </svg>
       <span class="gift-box-order" aria-hidden="true">3</span>
       <span class="gift-box-caption">Hộp quà số 3</span>
     </button>
@@ -2442,9 +2509,11 @@
     }
 
     function updateGiftButtonStates() {
-      giftButtons.forEach((button) => {
+      giftButtons.forEach((button, index) => {
         const isActive = button.dataset.gift === activeGift;
+        const isOpened = index < openedGiftCount;
         button.setAttribute("aria-expanded", String(isActive));
+        button.classList.toggle("is-opened", isOpened);
         button.classList.toggle("is-open", isActive);
       });
     }
@@ -2551,6 +2620,18 @@
       document.querySelector('[data-gift="symbol"]').focus();
     }
 
+    function finishAllGiftEffects() {
+      christmasSymbolActive = false;
+      christmasSymbolSnowstorm = false;
+      christmasSymbolParticles = [];
+      snowflakes = createSnowflakes(false);
+      christmasSymbolContext.clearRect(0, 0, width, height);
+      christmasSymbolHud.hidden = true;
+      christmasSymbolClose.hidden = true;
+      document.body.classList.remove("symbol-mode");
+      document.body.classList.add("all-gifts-opened");
+    }
+
     function openGift(gift) {
       const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
       if (giftIndex < 0) return;
@@ -2574,6 +2655,7 @@
       } else if (gift === "symbol") {
         startChristmasSymbol();
       } else if (gift === "invitation") {
+        if (openedGiftCount === giftButtons.length) finishAllGiftEffects();
         setInvitationOpen(true, true);
         invitation.focus();
       }
