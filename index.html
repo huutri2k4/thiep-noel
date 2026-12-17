@@ -270,9 +270,8 @@
     }
 
     .gift-box.is-opened .gift-box-lid {
-      filter: drop-shadow(0 0 8px rgba(255, 216, 121, 0));
-      opacity: 0;
-      transform: translate(10px, -72px) rotate(34deg) scale(.82);
+      filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .35));
+      transform: translate(-24px, -8px) rotate(-35deg);
     }
 
     .gift-box-order {
@@ -2644,6 +2643,10 @@
       const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
       if (giftIndex < 0) return;
       if (superFireworksDisplayUntil && performance.now() < superFireworksDisplayUntil) return;
+      if (openedGiftCount === giftButtons.length && gift !== "invitation") {
+        showToast("Bạn đã mở hết quà rồi! Hãy thưởng thức tấm thiệp nhé.");
+        return;
+      }
       if (!christmasSymbolHud.hidden) {
         showToast("Hãy chờ vòng nguyệt quế tỏa sáng xong rồi mở tiếp nhé!");
         return;
