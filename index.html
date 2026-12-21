@@ -1331,6 +1331,7 @@
     let christmasSymbolFormationStartedAt = 0;
     let christmasSymbolSnowstorm = false;
     let christmasSymbolParticles = [];
+    let christmasSymbolPhase = "";
     let christmasSymbolCenterX = 0;
     let christmasSymbolCenterY = 0;
     let christmasWreathRadius = 0;
@@ -1341,8 +1342,11 @@
     let signalPanelReturnAfterFireworks = false;
     const christmasSnowstormDurationMs = 4000;
     const christmasSymbolGatherDurationMs = 2500;
-    const christmasSymbolHoldDurationMs = 5500;
-    const christmasSymbolFadeDurationMs = 1400;
+    const christmasWreathHoldDurationMs = 4500;
+    const christmasHeartGatherDurationMs = 2000;
+    const christmasHeartHoldDurationMs = 4000;
+    const christmasSymbolCollapseDurationMs = 850;
+    const christmasSymbolFireworksDurationMs = 1900;
     const christmasWreathParticleCount = 240;
 
     function getTreeLayout() {
@@ -1482,6 +1486,12 @@
       return 1 - Math.pow(1 - value, 3);
     }
 
+    function setChristmasSymbolPhase(phase, message) {
+      if (christmasSymbolPhase === phase) return;
+      christmasSymbolPhase = phase;
+      christmasSymbolStatus.textContent = message;
+    }
+
     function initializeChristmasWreathParticles(sourceSnowflakes) {
       const { centerX } = getTreeLayout();
       christmasSymbolCenterX = centerX;
@@ -1493,6 +1503,12 @@
         const angle = Math.atan2(source.y - christmasSymbolCenterY, source.x - christmasSymbolCenterX);
         const targetAngle = -Math.PI / 2 + (index / christmasWreathParticleCount) * Math.PI * 2;
         const targetRadius = christmasWreathRadius * (.78 + Math.random() * .16);
+        const heartAngle = (index / christmasWreathParticleCount) * Math.PI * 2;
+        const heartScale = index % 4 === 0 ? .38 + Math.random() * .55 : .88 + Math.random() * .12;
+        const heartSize = Math.min(width * .23 / 16, height * .18 / 17, christmasWreathRadius * 1.35 / 16);
+        const heartX = 16 * Math.pow(Math.sin(heartAngle), 3);
+        const heartY = 13 * Math.cos(heartAngle) - 5 * Math.cos(2 * heartAngle)
+          - 2 * Math.cos(3 * heartAngle) - Math.cos(4 * heartAngle);
         const colorRoll = Math.random();
         return {
           angle,
@@ -1502,6 +1518,12 @@
           startY: source.y,
           targetX: christmasSymbolCenterX + Math.cos(targetAngle) * targetRadius,
           targetY: christmasSymbolCenterY + Math.sin(targetAngle) * targetRadius,
+          heartX: christmasSymbolCenterX + heartX * heartSize * heartScale,
+          heartY: christmasSymbolCenterY - heartY * heartSize * heartScale,
+          heartColor: ["#ff7895", "#ffb3cf", "#ffd879", "#f4fcff"][index % 4],
+          burstAngle: heartAngle + (Math.random() - .5) * .32,
+          burstDistance: Math.min(width, height) * (.2 + Math.random() * .24),
+          burstDelay: Math.random() * 300,
           color: colorRoll < .24 ? "#ffd879" : colorRoll < .62 ? "#91e8ff" : "#f4fcff",
           size: Math.random() * 1.5 + 1,
           phase: Math.random() * Math.PI * 2
@@ -1588,14 +1610,43 @@
       context.restore();
     }
 
+    function drawChristmasHeart(now, alpha) {
+      if (alpha <= 0) return;
+      const size = Math.min(width * .23 / 16, height * .18 / 17, christmasWreathRadius * 1.35 / 16);
+      const pulse = 1 + Math.sin(now * .004) * .025;
+      const context = christmasSymbolContext;
+
+      context.save();
+      context.globalAlpha = alpha;
+      context.strokeStyle = "#ff91b5";
+      context.shadowColor = "#ff528e";
+      context.shadowBlur = 22;
+      context.lineWidth = Math.max(2, size * .5);
+      context.beginPath();
+      for (let index = 0; index <= 120; index++) {
+        const angle = (index / 120) * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(angle), 3);
+        const y = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle)
+          - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+        const pointX = christmasSymbolCenterX + x * size * pulse;
+        const pointY = christmasSymbolCenterY - y * size * pulse;
+        if (index === 0) context.moveTo(pointX, pointY);
+        else context.lineTo(pointX, pointY);
+      }
+      context.closePath();
+      context.stroke();
+      context.restore();
+    }
+
     function finishChristmasSymbol() {
       christmasSymbolActive = false;
       christmasSymbolSnowstorm = false;
       christmasSymbolParticles = [];
+      christmasSymbolPhase = "finished";
       snowflakes = createSnowflakes(false);
       christmasSymbolContext.clearRect(0, 0, width, height);
       document.body.classList.remove("symbol-mode");
-      christmasSymbolStatus.textContent = "Vòng nguyệt quế Noel đã tỏa sáng! Đóng hiệu ứng rồi mở Hộp quà số 3 để xem thiệp nhé.";
+      christmasSymbolStatus.textContent = "Vòng nguyệt quế và trái tim đã bừng sáng như pháo hoa! Mở Hộp quà số 3 để xem thiệp nhé.";
       christmasSymbolClose.hidden = false;
       christmasSymbolClose.focus();
     }
@@ -1607,19 +1658,42 @@
       if (christmasSymbolSnowstorm) return;
 
       const elapsed = now - christmasSymbolFormationStartedAt;
-      const gatherEndsAt = christmasSymbolGatherDurationMs;
-      const holdEndsAt = gatherEndsAt + christmasSymbolHoldDurationMs;
-      const effectEndsAt = holdEndsAt + christmasSymbolFadeDurationMs;
-      let gatherProgress = 1;
-      let fadeProgress = 0;
-      let wreathAlpha = .72;
+      const wreathGatherEndsAt = christmasSymbolGatherDurationMs;
+      const wreathHoldEndsAt = wreathGatherEndsAt + christmasWreathHoldDurationMs;
+      const heartGatherEndsAt = wreathHoldEndsAt + christmasHeartGatherDurationMs;
+      const heartHoldEndsAt = heartGatherEndsAt + christmasHeartHoldDurationMs;
+      const collapseEndsAt = heartHoldEndsAt + christmasSymbolCollapseDurationMs;
+      const effectEndsAt = collapseEndsAt + christmasSymbolFireworksDurationMs;
+      let wreathGatherProgress = 1;
+      let heartGatherProgress = 0;
+      let collapseProgress = 0;
+      let wreathAlpha = 0;
+      let heartAlpha = 0;
 
-      if (elapsed < gatherEndsAt) {
-        gatherProgress = clamp(elapsed / gatherEndsAt);
-        wreathAlpha = clamp((gatherProgress - .3) / .7) * .58;
-      } else if (elapsed >= holdEndsAt) {
-        fadeProgress = clamp((elapsed - holdEndsAt) / christmasSymbolFadeDurationMs);
-        wreathAlpha = .72 * (1 - fadeProgress);
+      if (elapsed < wreathGatherEndsAt) {
+        wreathGatherProgress = clamp(elapsed / wreathGatherEndsAt);
+        setChristmasSymbolPhase("wreath-gather", "Các bông tuyết đang kết thành vòng nguyệt quế...");
+        wreathAlpha = clamp((wreathGatherProgress - .3) / .7) * .58;
+      } else if (elapsed < wreathHoldEndsAt) {
+        setChristmasSymbolPhase("wreath-hold", "Vòng nguyệt quế đã thành hình! Chuẩn bị đón trái tim Giáng Sinh nhé...");
+      } else if (elapsed < heartGatherEndsAt) {
+        setChristmasSymbolPhase("heart-gather", "Những hạt sáng đang chuyển mình thành trái tim...");
+        heartGatherProgress = clamp((elapsed - wreathHoldEndsAt) / christmasHeartGatherDurationMs);
+        wreathAlpha = .72 * (1 - heartGatherProgress);
+        heartAlpha = heartGatherProgress * .55;
+      } else if (elapsed < heartHoldEndsAt) {
+        setChristmasSymbolPhase("heart-hold", "Trái tim Giáng Sinh đã bừng sáng!");
+        heartGatherProgress = 1;
+        heartAlpha = .55;
+      } else if (elapsed < collapseEndsAt) {
+        setChristmasSymbolPhase("collapse", "Trái tim đang tụ sáng trước màn pháo hoa...");
+        heartGatherProgress = 1;
+        collapseProgress = clamp((elapsed - heartHoldEndsAt) / christmasSymbolCollapseDurationMs);
+        heartAlpha = .55 * (1 - collapseProgress);
+      } else {
+        setChristmasSymbolPhase("fireworks", "Bùng nổ pháo hoa Giáng Sinh!");
+        heartGatherProgress = 1;
+        collapseProgress = 1;
       }
 
       if (elapsed >= effectEndsAt) {
@@ -1627,37 +1701,67 @@
         return;
       }
 
+      if (elapsed >= wreathGatherEndsAt && elapsed < wreathHoldEndsAt) {
+        wreathAlpha = .72;
+      }
+
       context.save();
       context.globalCompositeOperation = "source-over";
       drawChristmasWreath(now, wreathAlpha);
+      drawChristmasHeart(now, heartAlpha);
       christmasSymbolParticles.forEach((particle) => {
         let x;
         let y;
         let alpha = 1;
-        if (elapsed < gatherEndsAt) {
-          const progress = easeOutCubic(gatherProgress);
-          const swirlAngle = particle.angle + gatherProgress * Math.PI * 5;
-          const swirlAmount = Math.sin(gatherProgress * Math.PI) * .3;
+        let color = particle.color;
+
+        if (elapsed < wreathGatherEndsAt) {
+          const progress = easeOutCubic(wreathGatherProgress);
+          const swirlAngle = particle.angle + wreathGatherProgress * Math.PI * 5;
+          const swirlAmount = Math.sin(wreathGatherProgress * Math.PI) * .3;
           x = particle.startX + (particle.targetX - particle.startX) * progress
             + Math.cos(swirlAngle) * particle.orbitRadiusX * swirlAmount;
           y = particle.startY + (particle.targetY - particle.startY) * progress
             + Math.sin(swirlAngle) * particle.orbitRadiusY * swirlAmount;
-          alpha = .72 + gatherProgress * .28;
-        } else if (elapsed < holdEndsAt) {
+          alpha = .72 + wreathGatherProgress * .28;
+        } else if (elapsed < wreathHoldEndsAt) {
           x = particle.targetX + Math.cos(now * .002 + particle.phase) * 1.4;
           y = particle.targetY + Math.sin(now * .002 + particle.phase) * 1.4;
           alpha = .74 + (Math.sin(now * .006 + particle.phase) + 1) * .13;
+        } else if (elapsed < heartGatherEndsAt) {
+          const progress = easeOutCubic(heartGatherProgress);
+          x = particle.targetX + (particle.heartX - particle.targetX) * progress;
+          y = particle.targetY + (particle.heartY - particle.targetY) * progress;
+          alpha = .9;
+          color = particle.heartColor;
+        } else if (elapsed < heartHoldEndsAt) {
+          x = particle.heartX + Math.cos(now * .003 + particle.phase) * 1.6;
+          y = particle.heartY + Math.sin(now * .003 + particle.phase) * 1.6;
+          alpha = .82 + (Math.sin(now * .007 + particle.phase) + 1) * .09;
+          color = particle.heartColor;
+        } else if (elapsed < collapseEndsAt) {
+          const progress = collapseProgress * collapseProgress;
+          x = particle.heartX + (christmasSymbolCenterX - particle.heartX) * progress;
+          y = particle.heartY + (christmasSymbolCenterY - particle.heartY) * progress;
+          alpha = .95;
+          color = particle.heartColor;
         } else {
-          const scatter = fadeProgress * 24;
-          x = particle.targetX + Math.cos(particle.phase) * scatter;
-          y = particle.targetY + Math.sin(particle.phase) * scatter;
-          alpha = 1 - fadeProgress;
+          const particleProgress = clamp(
+            (elapsed - collapseEndsAt - particle.burstDelay)
+              / (christmasSymbolFireworksDurationMs - particle.burstDelay)
+          );
+          const progress = easeOutCubic(particleProgress);
+          x = christmasSymbolCenterX + Math.cos(particle.burstAngle) * particle.burstDistance * progress;
+          y = christmasSymbolCenterY + Math.sin(particle.burstAngle) * particle.burstDistance * progress
+            + 34 * particleProgress * particleProgress;
+          alpha = 1 - particleProgress;
+          color = particle.heartColor;
         }
 
         context.globalAlpha = alpha;
-        context.fillStyle = particle.color;
-        context.shadowColor = particle.color;
-        context.shadowBlur = particle.color === "#ffd879" ? 8 : 6;
+        context.fillStyle = color;
+        context.shadowColor = color;
+        context.shadowBlur = particle.heartColor === color ? 10 : 6;
         context.beginPath();
         context.arc(x, y, particle.size, 0, Math.PI * 2);
         context.fill();
@@ -2628,6 +2732,7 @@
       christmasSymbolFormationStartedAt = 0;
       christmasSymbolSnowstorm = true;
       christmasSymbolParticles = [];
+      christmasSymbolPhase = "snowstorm";
       snowflakes = createSnowflakes(true);
       christmasSymbolHud.hidden = false;
       christmasSymbolStatus.textContent = "Tuyết đang rơi dày quanh cây thông...";
@@ -2667,7 +2772,7 @@
         return;
       }
       if (!christmasSymbolHud.hidden) {
-        showToast("Hãy chờ vòng nguyệt quế tỏa sáng xong rồi mở tiếp nhé!");
+        showToast("Hãy chờ vòng nguyệt quế, trái tim và pháo hoa hoàn tất nhé!");
         return;
       }
 
