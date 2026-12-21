@@ -1505,7 +1505,7 @@
         const targetAngle = -Math.PI / 2 + (index / christmasWreathParticleCount) * Math.PI * 2;
         const targetRadius = christmasWreathRadius * (.78 + Math.random() * .16);
         const heartAngle = (index / christmasWreathParticleCount) * Math.PI * 2;
-        const heartScale = index % 4 === 0 ? .38 + Math.random() * .55 : .88 + Math.random() * .12;
+        const heartScale = .95 + Math.random() * .06;
         const heartSize = Math.min(width * .23 / 16, height * .18 / 17, christmasWreathRadius * 1.35 / 16);
         const heartX = 16 * Math.pow(Math.sin(heartAngle), 3);
         const heartY = 13 * Math.cos(heartAngle) - 5 * Math.cos(2 * heartAngle)
@@ -1618,11 +1618,7 @@
       const context = christmasSymbolContext;
 
       context.save();
-      context.globalAlpha = alpha;
-      context.strokeStyle = "#ff91b5";
-      context.shadowColor = "#ff528e";
-      context.shadowBlur = 22;
-      context.lineWidth = Math.max(2, size * .5);
+      context.globalAlpha = Math.min(1, alpha * 1.55);
       context.beginPath();
       for (let index = 0; index <= 120; index++) {
         const angle = (index / 120) * Math.PI * 2;
@@ -1635,6 +1631,29 @@
         else context.lineTo(pointX, pointY);
       }
       context.closePath();
+
+      const fill = context.createLinearGradient(
+        christmasSymbolCenterX,
+        christmasSymbolCenterY - size * 17,
+        christmasSymbolCenterX,
+        christmasSymbolCenterY + size * 17
+      );
+      fill.addColorStop(0, "rgba(255, 113, 163, .82)");
+      fill.addColorStop(.52, "rgba(206, 35, 101, .8)");
+      fill.addColorStop(1, "rgba(105, 10, 52, .84)");
+      context.fillStyle = fill;
+      context.shadowColor = "#ff3d89";
+      context.shadowBlur = 38;
+      context.fill();
+
+      context.strokeStyle = "#ff6d9f";
+      context.lineWidth = Math.max(4, size * .8);
+      context.shadowBlur = 20;
+      context.stroke();
+      context.strokeStyle = "rgba(255, 244, 224, .96)";
+      context.lineWidth = Math.max(1.5, size * .24);
+      context.shadowColor = "#fff1d2";
+      context.shadowBlur = 9;
       context.stroke();
       context.restore();
     }
@@ -1772,9 +1791,9 @@
         context.globalAlpha = alpha;
         context.fillStyle = color;
         context.shadowColor = color;
-        context.shadowBlur = particle.heartColor === color ? 10 : 6;
+        context.shadowBlur = particle.heartColor === color ? 15 : 6;
         context.beginPath();
-        context.arc(x, y, particle.size, 0, Math.PI * 2);
+        context.arc(x, y, particle.size * (particle.heartColor === color ? 1.55 : 1), 0, Math.PI * 2);
         context.fill();
       });
       context.restore();
