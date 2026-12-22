@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#071b18">
+  <title>Tạo link thiệp Giáng Sinh riêng</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #071b18;
+      color: #fff3d8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 20%, #194238, #071b18 70%);
+    }
+
+    main {
+      width: min(100%, 620px);
+      padding: clamp(22px, 5vw, 42px);
+      border: 1px solid rgba(247, 207, 121, .38);
+      border-radius: 20px;
+      background: rgba(5, 16, 22, .78);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .35);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #f7cf79;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      font-weight: 400;
+      text-align: center;
+    }
+
+    p { color: #e8d9b8; line-height: 1.6; }
+
+    form { display: grid; gap: 12px; margin-top: 24px; }
+
+    label { color: #ffe5a0; font-weight: 600; text-align: left; }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1px solid rgba(247, 207, 121, .4);
+      border-radius: 10px;
+      background: #091722;
+      color: #fff4d9;
+      font: inherit;
+    }
+
+    input:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid #ffd879;
+      outline-offset: 3px;
+    }
+
+    button, .back-link {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border: 1px solid #f4d18a;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e5bd70, #f3d795);
+      color: #18372e;
+      cursor: pointer;
+      font: 700 1rem "Segoe UI", Arial, sans-serif;
+      text-decoration: none;
+    }
+
+    button { margin-top: 6px; }
+    #result { margin-top: 22px; }
+    #result[hidden] { display: none; }
+    #copy-status { min-height: 1.5em; }
+    .privacy-note { font-size: .9rem; }
+    .back-link { margin-top: 10px; }
+
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      main { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tạo bất ngờ riêng 🎁</h1>
+    <p>Điền tên và lời chúc dành riêng cho một người. Link tạo ra sẽ mở thiệp có tên, lời nhắn đó và một màu trái tim Giáng Sinh riêng.</p>
+    <form id="link-form">
+      <label for="recipient">Tên người nhận</label>
+      <input id="recipient" name="recipient" maxlength="28" autocomplete="off" placeholder="Ví dụ: Minh Anh" required>
+      <label for="wish">Lời nhắn riêng</label>
+      <input id="wish" name="wish" maxlength="52" autocomplete="off" placeholder="Ví dụ: Mong nụ cười luôn ở bên bạn" required>
+      <button type="submit">Tạo link riêng</button>
+    </form>
+    <p id="form-status" role="status" aria-live="polite"></p>
+    <section id="result" aria-live="polite" hidden>
+      <label for="generated-link">Link gửi cho người này</label>
+      <input id="generated-link" type="url" readonly>
+      <button id="copy-link" type="button">Sao chép link</button>
+      <p id="copy-status" role="status"></p>
+    </section>
+    <p class="privacy-note">Tên và lời nhắn được đặt trong URL để trang thiệp hiển thị; không có danh bạ nào được tải lên máy chủ. Tránh ghi thông tin bí mật. Để lời chúc không trùng, hãy viết lời nhắn khác nhau cho từng người.</p>
+    <p><a class="back-link" href="https://huutri2k4.github.io/thiep-noel/">Mở thiệp Giáng Sinh</a></p>
+  </main>
+  <script>
+    const form = document.querySelector("#link-form");
+    const recipientInput = document.querySelector("#recipient");
+    const wishInput = document.querySelector("#wish");
+    const result = document.querySelector("#result");
+    const generatedLink = document.querySelector("#generated-link");
+    const copyButton = document.querySelector("#copy-link");
+    const copyStatus = document.querySelector("#copy-status");
+    const formStatus = document.querySelector("#form-status");
+    const invitationBaseUrl = "https://huutri2k4.github.io/thiep-noel/";
+
+    function createSurpriseId() {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const recipient = recipientInput.value.trim();
+      const wish = wishInput.value.trim();
+      if (!recipient || !wish) {
+        formStatus.textContent = "Hãy điền tên người nhận và lời nhắn riêng.";
+        return;
+      }
+
+      formStatus.textContent = "";
+      const invitationUrl = new URL(invitationBaseUrl);
+      invitationUrl.search = new URLSearchParams({
+        to: recipient,
+        wish,
+        id: createSurpriseId()
+      }).toString();
+      generatedLink.value = invitationUrl.href;
+      result.hidden = false;
+      copyStatus.textContent = "Link riêng đã sẵn sàng. Tạo link mới cho từng người nhận.";
+    });
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(generatedLink.value);
+        copyStatus.textContent = "Đã sao chép link. Bạn có thể gửi link này cho người nhận.";
+      } catch {
+        generatedLink.focus();
+        generatedLink.select();
+        copyStatus.textContent = "Không thể tự sao chép ở trình duyệt này. Link đã được chọn để bạn sao chép thủ công.";
+      }
+    });
+  </script>
+</body>
+</html>

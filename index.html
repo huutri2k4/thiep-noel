@@ -1228,6 +1228,48 @@
     const superFireworksLaunchDurationMs = 9000;
     const superFireworksDisplayDurationMs = 10000;
     const superFireworkIntervalMs = 260;
+    const invitationParams = new URLSearchParams(window.location.search);
+    const inviteeName = (invitationParams.get("to") || "").trim().slice(0, 28);
+    const personalWish = (invitationParams.get("wish") || "").trim().slice(0, 52);
+    const surpriseId = (invitationParams.get("id") || "").slice(0, 64);
+    const christmasHeartThemes = [
+      {
+        particles: ["#ff7895", "#ffb3cf", "#ffd879", "#fff4df"],
+        fill: ["rgba(255, 113, 163, .82)", "rgba(206, 35, 101, .8)", "rgba(105, 10, 52, .84)"],
+        outline: "#ff6d9f",
+        glow: "#ff3d89"
+      },
+      {
+        particles: ["#ffab70", "#ffe29a", "#fff2ca", "#fff8e9"],
+        fill: ["rgba(255, 201, 111, .84)", "rgba(227, 105, 57, .82)", "rgba(116, 37, 37, .86)"],
+        outline: "#ffd27a",
+        glow: "#ff9c4a"
+      },
+      {
+        particles: ["#a9efff", "#84d9ff", "#fff0bd", "#f7fcff"],
+        fill: ["rgba(142, 224, 255, .84)", "rgba(59, 126, 201, .82)", "rgba(35, 45, 114, .86)"],
+        outline: "#a7edff",
+        glow: "#53bfff"
+      },
+      {
+        particles: ["#c2ffcf", "#8ce9a8", "#fff0bd", "#f7fff8"],
+        fill: ["rgba(171, 255, 187, .84)", "rgba(50, 165, 111, .82)", "rgba(24, 77, 67, .86)"],
+        outline: "#b4ffd0",
+        glow: "#65efa6"
+      }
+    ];
+    let surpriseHash = 2166136261;
+    for (const character of surpriseId) {
+      surpriseHash = Math.imul(surpriseHash ^ character.charCodeAt(0), 16777619);
+    }
+    const christmasHeartTheme = christmasHeartThemes[(surpriseHash >>> 0) % christmasHeartThemes.length];
+    if (inviteeName) {
+      const messageLines = invitation.querySelectorAll(".message-line");
+      messageLines[0].textContent = `Gửi ${inviteeName} lời chúc Giáng Sinh an lành,`;
+      messageLines[1].textContent = "mong niềm vui luôn bên bạn,";
+      messageLines[2].textContent = personalWish || "và mọi điều ước đều thành hiện thực!";
+      invitation.querySelector(".signature .typewriter-line").textContent = `Dành riêng cho ${inviteeName} ✨`;
+    }
     const isSmallScreen = window.matchMedia("(max-width: 560px)").matches;
     const typewriterSpeedMs = isSmallScreen ? 24 : 42;
     const typewriterStartDelayMs = isSmallScreen ? 500 : 1050;
@@ -1521,7 +1563,7 @@
           targetY: christmasSymbolCenterY + Math.sin(targetAngle) * targetRadius,
           heartX: christmasSymbolCenterX + heartX * heartSize * heartScale,
           heartY: christmasSymbolCenterY - heartY * heartSize * heartScale,
-          heartColor: ["#ff7895", "#ffb3cf", "#ffd879", "#f4fcff"][index % 4],
+          heartColor: christmasHeartTheme.particles[index % christmasHeartTheme.particles.length],
           burstAngle: heartAngle + (Math.random() - .5) * .32,
           burstDistance: Math.min(width, height) * (.2 + Math.random() * .24),
           burstDelay: Math.random() * 300,
@@ -1638,15 +1680,15 @@
         christmasSymbolCenterX,
         christmasSymbolCenterY + size * 17
       );
-      fill.addColorStop(0, "rgba(255, 113, 163, .82)");
-      fill.addColorStop(.52, "rgba(206, 35, 101, .8)");
-      fill.addColorStop(1, "rgba(105, 10, 52, .84)");
+      fill.addColorStop(0, christmasHeartTheme.fill[0]);
+      fill.addColorStop(.52, christmasHeartTheme.fill[1]);
+      fill.addColorStop(1, christmasHeartTheme.fill[2]);
       context.fillStyle = fill;
-      context.shadowColor = "#ff3d89";
+      context.shadowColor = christmasHeartTheme.glow;
       context.shadowBlur = 38;
       context.fill();
 
-      context.strokeStyle = "#ff6d9f";
+      context.strokeStyle = christmasHeartTheme.outline;
       context.lineWidth = Math.max(4, size * .8);
       context.shadowBlur = 20;
       context.stroke();
