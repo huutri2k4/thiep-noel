@@ -1381,6 +1381,7 @@
     );
     let typedCharacters = [];
     let experienceStarted = false;
+    let enteredName = "";
     const fireworksNames = ["Mai", "Tú", "Như", "Na", "Thanh", "Trang", "Nghi", "Trúc"];
     let nextFireworkNameIndex = 0;
     let fireworkNameBursts = [];
@@ -1508,7 +1509,7 @@
     const christmasHeartGatherDurationMs = 2000;
     const christmasHeartHoldDurationMs = 4000;
     const christmasSymbolCollapseDurationMs = 850;
-    const christmasSymbolFireworksDurationMs = 1900;
+    const christmasSymbolFireworksDurationMs = 3000;
     const christmasWreathParticleCount = 240;
 
     function getTreeLayout() {
@@ -1837,7 +1838,7 @@
       snowflakes = createSnowflakes(false);
       christmasSymbolContext.clearRect(0, 0, width, height);
       document.body.classList.remove("symbol-mode");
-      christmasSymbolStatus.textContent = "Vòng nguyệt quế và trái tim đã bừng sáng như pháo hoa! Mở Hộp quà số 3 để xem thiệp nhé.";
+      christmasSymbolStatus.textContent = `Trái tim bừng sáng thành pháo hoa chúc mừng ${enteredName}! Mở Hộp quà số 3 để xem thiệp nhé.`;
       christmasSymbolClose.hidden = false;
       christmasSymbolClose.focus();
     }
@@ -1887,7 +1888,7 @@
         collapseProgress = clamp((elapsed - heartHoldEndsAt) / christmasSymbolCollapseDurationMs);
         heartAlpha = .55 * (1 - collapseProgress);
       } else {
-        setChristmasSymbolPhase("fireworks", "Bùng nổ pháo hoa Giáng Sinh!");
+        setChristmasSymbolPhase("fireworks", `Trái tim vỡ ra thành pháo hoa chúc mừng ${enteredName}!`);
         heartGatherProgress = 1;
         collapseProgress = 1;
       }
@@ -1970,6 +1971,25 @@
       context.restore();
       context.globalAlpha = 1;
       context.shadowBlur = 0;
+      if (elapsed >= collapseEndsAt) {
+        const nameProgress = clamp((elapsed - collapseEndsAt) / 250);
+        const fadeOut = clamp((effectEndsAt - elapsed) / 500);
+        const fontSize = Math.max(26, Math.min(56, width * .12));
+        context.save();
+        context.globalAlpha = Math.min(nameProgress, fadeOut);
+        context.font = `700 ${fontSize}px "Segoe UI", Arial, sans-serif`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.lineJoin = "round";
+        context.lineWidth = Math.max(5, fontSize * .16);
+        context.strokeStyle = "rgba(5, 13, 28, .94)";
+        context.shadowColor = "#ffe59a";
+        context.shadowBlur = 28;
+        context.strokeText(enteredName, christmasSymbolCenterX, christmasSymbolCenterY, width * .84);
+        context.fillStyle = "#fff8de";
+        context.fillText(enteredName, christmasSymbolCenterX, christmasSymbolCenterY, width * .84);
+        context.restore();
+      }
     }
 
     function glowSprite(color, radius) {
@@ -2843,6 +2863,7 @@
       }
 
       nameError.textContent = "";
+      enteredName = name;
       renderPersonalizedInvitation(name);
       experienceStarted = true;
       treeBuildStartedAt = performance.now();
