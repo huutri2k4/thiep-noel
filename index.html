@@ -53,7 +53,108 @@
       inset: 0;
       background: #000;
       pointer-events: none;
+    }
+
+    body.experience-started #intro-black {
       animation: reveal-night .9s ease 3s forwards;
+    }
+
+    .name-gate {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 30%, rgba(19, 61, 64, .96), rgba(4, 11, 22, .99) 72%);
+      font-family: "Segoe UI", Arial, sans-serif;
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+
+    .name-gate.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .name-gate-card {
+      width: min(100%, 430px);
+      padding: clamp(24px, 6vw, 42px);
+      border: 1px solid rgba(255, 216, 121, .55);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(17, 43, 48, .96), rgba(7, 17, 30, .98));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .48), inset 0 0 35px rgba(255, 216, 121, .06);
+      text-align: center;
+    }
+
+    .name-gate-card h1 {
+      margin: 0 0 10px;
+      color: #ffe5a0;
+      font: 400 clamp(1.7rem, 6vw, 2.3rem) Georgia, "Times New Roman", serif;
+    }
+
+    .name-gate-card p {
+      color: rgba(255, 244, 217, .82);
+      line-height: 1.55;
+    }
+
+    .name-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .name-form label {
+      color: #ffe5a0;
+      font-weight: 700;
+    }
+
+    .name-form input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 216, 121, .55);
+      border-radius: 11px;
+      background: rgba(3, 12, 24, .88);
+      color: #fff4d9;
+      font: 1rem "Segoe UI", Arial, sans-serif;
+    }
+
+    .name-form input:focus-visible,
+    .name-form button:focus-visible {
+      outline: 3px solid #fff4d9;
+      outline-offset: 3px;
+    }
+
+    .name-form button {
+      min-height: 50px;
+      margin-top: 4px;
+      border: 1px solid #ffe5a0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e5bd70, #f3d795);
+      color: #18372e;
+      cursor: pointer;
+      font: 700 1rem "Segoe UI", Arial, sans-serif;
+    }
+
+    .name-form .name-error {
+      min-height: 1.3em;
+      margin: 0;
+      color: #ffc1c7;
+      font-size: .9rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .sky-glow {
@@ -847,6 +948,18 @@
   </style>
 </head>
 <body>
+  <section class="name-gate" id="name-gate" role="dialog" aria-modal="true" aria-labelledby="name-gate-title">
+    <div class="name-gate-card">
+      <h1 id="name-gate-title">Một bất ngờ Giáng Sinh 🎁</h1>
+      <p>Hãy nhập tên của bạn để mở cánh cửa bước vào khu vườn Giáng Sinh nhé.</p>
+      <form class="name-form" id="name-form">
+        <label for="visitor-name">Tên của bạn</label>
+        <input id="visitor-name" name="name" type="text" maxlength="28" autocomplete="name" placeholder="Nhập tên của bạn" required>
+        <button type="submit">Bắt đầu khám phá</button>
+        <p class="name-error" id="name-error" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
   <div class="sky-glow" aria-hidden="true"></div>
   <canvas id="treeCanvas" aria-hidden="true"></canvas>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -1189,6 +1302,7 @@
   </div>
   <audio id="music" loop preload="none"></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="visually-hidden" id="firework-name-status" role="status" aria-live="polite"></p>
 
   <script>
     const treeCanvas = document.querySelector("#treeCanvas");
@@ -1212,6 +1326,11 @@
     const christmasSymbolHud = document.querySelector("#christmas-symbol-hud");
     const christmasSymbolStatus = document.querySelector("#christmas-symbol-status");
     const christmasSymbolClose = document.querySelector("#christmas-symbol-close");
+    const nameGate = document.querySelector("#name-gate");
+    const nameForm = document.querySelector("#name-form");
+    const nameInput = document.querySelector("#visitor-name");
+    const nameError = document.querySelector("#name-error");
+    const fireworkNameStatus = document.querySelector("#firework-name-status");
     const giftOrderNote = document.querySelector(".gift-order-note");
     const music = document.querySelector("#music");
     const musicButton = document.querySelector("#music-button");
@@ -1227,7 +1346,7 @@
     const promptDelayAfterCardMs = 1200;
     const superFireworksLaunchDurationMs = 9000;
     const superFireworksDisplayDurationMs = 10000;
-    const superFireworkIntervalMs = 260;
+    const superFireworkIntervalMs = 900;
     const invitationParams = new URLSearchParams(window.location.search);
     const inviteeName = (invitationParams.get("to") || "").trim().slice(0, 28);
     const personalWish = (invitationParams.get("wish") || "").trim().slice(0, 52);
@@ -1252,33 +1371,43 @@
       outline: `hsl(${surpriseHue}, 100%, 78%)`,
       glow: `hsl(${surpriseHue}, 100%, 60%)`
     };
-    if (inviteeName) {
-      const messageLines = invitation.querySelectorAll(".message-line");
-      messageLines[0].textContent = `Gửi ${inviteeName} lời chúc Giáng Sinh an lành,`;
-      messageLines[1].textContent = "mong niềm vui luôn bên bạn,";
-      messageLines[2].textContent = personalWish || "và mọi điều ước đều thành hiện thực!";
-      invitation.querySelector(".signature .typewriter-line").textContent = `Dành riêng cho ${inviteeName} ✨`;
-    }
+    if (inviteeName) nameInput.placeholder = `Nhập tên của bạn (gợi ý: ${inviteeName})`;
     const isSmallScreen = window.matchMedia("(max-width: 560px)").matches;
     const typewriterSpeedMs = isSmallScreen ? 24 : 42;
     const typewriterStartDelayMs = isSmallScreen ? 500 : 1050;
     const typewriterTargets = invitation.querySelectorAll(
       ".card-kicker, .title-line, .message-line, .signature .typewriter-line"
     );
-    typewriterTargets.forEach((target) => {
-      const characters = Array.from(target.textContent);
-      target.replaceChildren(...characters.map((character, index) => {
-        const span = document.createElement("span");
-        span.className = "typed-character";
-        span.textContent = character;
-        return span;
-      }));
-    });
-    const typedCharacters = Array.from(invitation.querySelectorAll(".typed-character"));
+    let typedCharacters = [];
+    let experienceStarted = false;
+    const fireworksNames = ["Mai", "Tú", "Như", "Na", "Thanh", "Trang", "Nghi", "Trúc"];
+    let nextFireworkNameIndex = 0;
+    let fireworkNameBursts = [];
+    function renderPersonalizedInvitation(name) {
+      const titleLines = invitation.querySelectorAll(".title-line");
+      titleLines[0].textContent = "Chúc Mừng";
+      titleLines[1].textContent = `${name}!`;
+      invitation.querySelector(".card-title").setAttribute("aria-label", `Chúc mừng ${name}!`);
+      const messageLines = invitation.querySelectorAll(".message-line");
+      messageLines[0].textContent = `Chúc ${name} một mùa Giáng Sinh an lành,`;
+      messageLines[1].textContent = "mong niềm vui luôn ở bên bạn,";
+      messageLines[2].textContent = personalWish || "và mọi điều ước đều thành hiện thực!";
+      invitation.querySelector(".signature .typewriter-line").textContent = `Dành riêng cho ${name} ✨`;
+      typewriterTargets.forEach((target) => {
+        const characters = Array.from(target.textContent);
+        target.replaceChildren(...characters.map((character) => {
+          const span = document.createElement("span");
+          span.className = "typed-character";
+          span.textContent = character;
+          return span;
+        }));
+      });
+      typedCharacters = Array.from(invitation.querySelectorAll(".typed-character"));
+    }
     let typewriterStartTimer;
     let typewriterTimer;
     let typewriterCompletionTimer;
-    const treeBuildStartedAt = performance.now();
+    let treeBuildStartedAt = 0;
     const foliageColors = ["#075332", "#0c7046", "#138251", "#20a06a", "#35b77a", "#5cd88a", "#8aefaa"];
     const leafParticles = Array.from({ length: 3600 }, (_, index) => {
       const height = Math.random();
@@ -2332,6 +2461,7 @@
 
     function drawTree3D(now) {
       treeContext.clearRect(0, 0, width, height);
+      if (!experienceStarted) return;
       const { treeTop, treeHeight, centerX, baseY } = getTreeLayout();
       const radius = treeHeight * .4;
       const rotation = now * .00024;
@@ -2377,6 +2507,19 @@
             ["#ffad57", "#fff0bc"]
           ];
       const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      if (rocket.isSuper) {
+        const name = fireworksNames[nextFireworkNameIndex % fireworksNames.length];
+        nextFireworkNameIndex++;
+        fireworkNameBursts.push({
+          text: name,
+          x: rocket.x,
+          y: rocket.y - 20,
+          born: now,
+          life: 2200,
+          color: palette[1]
+        });
+        fireworkNameStatus.textContent = `Pháo hoa gửi lời chúc đến ${name}!`;
+      }
       const burstType = ["peony", "ring", "willow"][Math.floor(Math.random() * 3)];
       const amount = rocket.isSuper
         ? 230 + Math.floor(Math.random() * 71)
@@ -2415,6 +2558,7 @@
     }
 
     function launchFirework(targetX, targetY, isSuper = false) {
+      if (!experienceStarted) return;
       const startX = targetX + (Math.random() - .5) * 100;
       const colors = isSuper
         ? ["#ff245c", "#ffe34a", "#00d9ff", "#ff38c7", "#76ff03", "#8b5cff"]
@@ -2442,6 +2586,10 @@
 
     function drawFireworks(now) {
       fireworksContext.clearRect(0, 0, width, height);
+      if (!experienceStarted) {
+        lastFireworkFrameAt = now;
+        return;
+      }
       const delta = lastFireworkFrameAt
         ? Math.min(3, (now - lastFireworkFrameAt) / (1000 / 60))
         : 1;
@@ -2454,11 +2602,12 @@
         superFireworksLaunchUntil = 0;
         superFireworksDisplayUntil = 0;
         nextSuperFireworkAt = 0;
+        fireworkNameBursts = [];
         lastAutoFirework = now;
         document.body.classList.remove("super-fireworks-mode");
         if (shouldReopenSignalPanel) {
           showSignalPanel();
-          signalEnergyStatus.textContent = "Đại tiệc pháo hoa kết thúc. Đóng hộp để mở Hộp quà số 2 nhé!";
+          signalEnergyStatus.textContent = "Pháo hoa đã gọi tên cả nhóm! Đóng hộp để mở Hộp quà số 2 nhé.";
         }
       }
 
@@ -2563,6 +2712,28 @@
         spark.vy += spark.gravity * delta;
         spark.vx *= Math.pow(spark.drag, delta);
       });
+      fireworkNameBursts = fireworkNameBursts.filter((burst) => now - burst.born < burst.life);
+      fireworkNameBursts.forEach((burst) => {
+        const progress = (now - burst.born) / burst.life;
+        const fontSize = Math.max(17, Math.min(28, width * .055));
+        const rise = progress * 32;
+        fireworksContext.save();
+        fireworksContext.font = `700 ${fontSize}px "Segoe UI", Arial, sans-serif`;
+        fireworksContext.textAlign = "center";
+        fireworksContext.textBaseline = "middle";
+        const textWidth = fireworksContext.measureText(burst.text).width;
+        const x = Math.max(textWidth / 2 + 12, Math.min(width - textWidth / 2 - 12, burst.x));
+        fireworksContext.globalAlpha = Math.min(1, (1 - progress) * 2.2);
+        fireworksContext.lineJoin = "round";
+        fireworksContext.lineWidth = Math.max(4, fontSize * .2);
+        fireworksContext.strokeStyle = "rgba(5, 13, 28, .94)";
+        fireworksContext.shadowColor = burst.color;
+        fireworksContext.shadowBlur = 20;
+        fireworksContext.strokeText(burst.text, x, burst.y - rise);
+        fireworksContext.fillStyle = "#fff8de";
+        fireworksContext.fillText(burst.text, x, burst.y - rise);
+        fireworksContext.restore();
+      });
       fireworksContext.globalAlpha = 1;
       fireworksContext.shadowBlur = 0;
     }
@@ -2651,6 +2822,37 @@
       }
     }
 
+    function startExperience(event) {
+      event.preventDefault();
+      const name = nameInput.value.trim().slice(0, 28);
+      if (!name) {
+        nameError.textContent = "Hãy nhập tên của bạn trước khi bắt đầu nhé.";
+        nameInput.focus();
+        return;
+      }
+
+      nameError.textContent = "";
+      renderPersonalizedInvitation(name);
+      experienceStarted = true;
+      treeBuildStartedAt = performance.now();
+      document.body.classList.add("experience-started");
+      nameGate.classList.add("is-dismissed");
+      window.setTimeout(() => { nameGate.hidden = true; }, 600);
+      window.setTimeout(
+        () => document.body.classList.add("intro-ready"),
+        treeBuildDelay + treeBuildDuration + 250
+      );
+      window.setTimeout(
+        () => document.body.classList.add("card-ready"),
+        treeBuildDelay + treeBuildDuration + treeHoldDuration
+      );
+      window.setTimeout(
+        () => document.body.classList.add("prompt-ready"),
+        treeBuildDelay + treeBuildDuration + treeHoldDuration + promptDelayAfterCardMs
+      );
+      void startMusic(false);
+    }
+
     function toggleMusic() {
       if (musicEnabled) {
         musicStartAttempt++;
@@ -2736,13 +2938,16 @@
 
     function startSuperFireworks() {
       const now = performance.now();
+      nextFireworkNameIndex = 0;
+      fireworkNameBursts = [];
+      fireworkNameStatus.textContent = "Pháo hoa sắp lần lượt gọi tên Mai, Tú, Như, Na, Thanh, Trang, Nghi và Trúc.";
       signalPanelReturnAfterFireworks = !signalPanel.hidden;
       if (signalPanelReturnAfterFireworks) closeSignalPanel(false);
       superFireworksLaunchUntil = now + superFireworksLaunchDurationMs;
       superFireworksDisplayUntil = now + superFireworksDisplayDurationMs;
       nextSuperFireworkAt = now;
       lastAutoFirework = now;
-      signalEnergyStatus.textContent = "Đầy 100%! Đại tiệc Siêu Pháo Hoa đang bùng nổ!";
+      signalEnergyStatus.textContent = "Đầy 100%! Pháo hoa đang lần lượt gọi tên mọi người!";
       document.body.classList.add("super-fireworks-mode");
     }
 
@@ -2825,6 +3030,7 @@
     }
 
     function openGift(gift) {
+      if (!experienceStarted) return;
       const giftIndex = giftButtons.findIndex((button) => button.dataset.gift === gift);
       if (giftIndex < 0) return;
       if (superFireworksDisplayUntil && performance.now() < superFireworksDisplayUntil) return;
@@ -2867,18 +3073,8 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
     requestAnimationFrame(animate);
-    window.setTimeout(
-      () => document.body.classList.add("intro-ready"),
-      treeBuildDelay + treeBuildDuration + 250
-    );
-    window.setTimeout(
-      () => document.body.classList.add("card-ready"),
-      treeBuildDelay + treeBuildDuration + treeHoldDuration
-    );
-    window.setTimeout(
-      () => document.body.classList.add("prompt-ready"),
-      treeBuildDelay + treeBuildDuration + treeHoldDuration + promptDelayAfterCardMs
-    );
+    nameForm.addEventListener("submit", startExperience);
+    nameInput.focus();
     invitation.addEventListener("click", toggleInvitation);
     invitation.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -2909,14 +3105,14 @@
     document.querySelector("#firework-button").addEventListener("click", launchRandomFirework);
     musicButton.addEventListener("click", toggleMusic);
     document.addEventListener("click", (event) => {
-      if (event.target.closest("#music-button") || musicEnabled) return;
+      if (!experienceStarted || event.target.closest("#music-button") || musicEnabled) return;
       void startMusic(false);
     }, true);
     document.addEventListener("pointerdown", (event) => {
+      if (!experienceStarted) return;
       if (event.target.closest(".controls, .invitation, .gift-stage, .gift-panel, .christmas-symbol-hud")) return;
       launchFirework(event.clientX, event.clientY);
     });
-    void startMusic(false);
   </script>
 </body>
 </html>

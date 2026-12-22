@@ -96,9 +96,9 @@
 <body>
   <main>
     <h1>Tạo bất ngờ riêng 🎁</h1>
-    <p>Điền tên và lời chúc dành riêng cho một người. Link tạo ra sẽ mở thiệp có tên, lời nhắn đó và một màu trái tim Giáng Sinh riêng.</p>
+    <p>Điền tên gợi ý và lời chúc riêng. Khi mở link, người nhận vẫn nhập tên của mình; thiệp sẽ dùng tên đó cùng lời nhắn và màu trái tim riêng.</p>
     <form id="link-form">
-      <label for="recipient">Tên người nhận</label>
+      <label for="recipient">Tên gợi ý cho người nhận</label>
       <input id="recipient" name="recipient" maxlength="28" autocomplete="off" placeholder="Ví dụ: Minh Anh" required>
       <label for="wish">Lời nhắn riêng</label>
       <input id="wish" name="wish" maxlength="52" autocomplete="off" placeholder="Ví dụ: Mong nụ cười luôn ở bên bạn" required>
@@ -111,7 +111,7 @@
       <button id="copy-link" type="button">Sao chép link</button>
       <p id="copy-status" role="status"></p>
     </section>
-    <p class="privacy-note">Tên và lời nhắn được đặt trong URL để trang thiệp hiển thị; không có danh bạ nào được tải lên máy chủ. Tránh ghi thông tin bí mật. Để lời chúc không trùng, hãy viết lời nhắn khác nhau cho từng người.</p>
+    <p class="privacy-note">Tên gợi ý và lời nhắn được đặt trong URL; không có danh bạ nào được tải lên máy chủ. Tránh ghi thông tin bí mật. Để lời chúc không trùng, hãy viết lời nhắn khác nhau cho từng người.</p>
     <p><a class="back-link" href="https://huutri2k4.github.io/thiep-noel/">Mở thiệp Giáng Sinh</a></p>
   </main>
   <script>
@@ -135,7 +135,7 @@
       const recipient = recipientInput.value.trim();
       const wish = wishInput.value.trim();
       if (!recipient || !wish) {
-        formStatus.textContent = "Hãy điền tên người nhận và lời nhắn riêng.";
+        formStatus.textContent = "Hãy điền tên gợi ý và lời nhắn riêng.";
         return;
       }
 
@@ -148,7 +148,7 @@
       }).toString();
       generatedLink.value = invitationUrl.href;
       result.hidden = false;
-      copyStatus.textContent = "Link riêng đã sẵn sàng. Tạo link mới cho từng người nhận.";
+      copyStatus.textContent = "Link riêng đã sẵn sàng. Khi mở link, người nhận sẽ nhập tên của mình.";
     });
 
     copyButton.addEventListener("click", async () => {
