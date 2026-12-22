@@ -86,6 +86,7 @@
     #copy-status { min-height: 1.5em; }
     .privacy-note { font-size: .9rem; }
     .back-link { margin-top: 10px; }
+    #share-link { display: none; margin-top: 10px; }
 
     @media (max-width: 480px) {
       body { padding: 14px; }
@@ -109,6 +110,7 @@
       <label for="generated-link">Link gửi cho người này</label>
       <input id="generated-link" type="url" readonly>
       <button id="copy-link" type="button">Sao chép link</button>
+      <button id="share-link" type="button">Chia sẻ bất ngờ</button>
       <p id="copy-status" role="status"></p>
     </section>
     <p class="privacy-note">Tên gợi ý và lời nhắn được đặt trong URL; không có danh bạ nào được tải lên máy chủ. Tránh ghi thông tin bí mật. Để lời chúc không trùng, hãy viết lời nhắn khác nhau cho từng người.</p>
@@ -121,6 +123,7 @@
     const result = document.querySelector("#result");
     const generatedLink = document.querySelector("#generated-link");
     const copyButton = document.querySelector("#copy-link");
+    const shareButton = document.querySelector("#share-link");
     const copyStatus = document.querySelector("#copy-status");
     const formStatus = document.querySelector("#form-status");
     const invitationBaseUrl = "https://huutri2k4.github.io/thiep-noel/";
@@ -159,6 +162,20 @@
         generatedLink.focus();
         generatedLink.select();
         copyStatus.textContent = "Không thể tự sao chép ở trình duyệt này. Link đã được chọn để bạn sao chép thủ công.";
+      }
+    });
+
+    if (navigator.share) shareButton.style.display = "inline-flex";
+    shareButton.addEventListener("click", async () => {
+      try {
+        await navigator.share({
+          title: "Một bất ngờ Giáng Sinh dành cho bạn 🎁",
+          text: `${recipientInput.value.trim()} ơi, có một bất ngờ Giáng Sinh đang chờ bạn!`,
+          url: generatedLink.value
+        });
+        copyStatus.textContent = "Đã chia sẻ link bất ngờ.";
+      } catch (error) {
+        if (error.name !== "AbortError") copyStatus.textContent = "Không thể mở mục chia sẻ. Hãy dùng nút Sao chép link.";
       }
     });
   </script>
