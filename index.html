@@ -1315,6 +1315,7 @@
     const christmasSymbolContext = christmasSymbolCanvas.getContext("2d");
     const invitation = document.querySelector("#invitation");
     const giftStage = document.querySelector("#gift-stage");
+    const giftPileArt = giftStage.querySelector(".gift-pile-art");
     const giftButtons = Array.from(document.querySelectorAll(".gift-box"));
     const signalPanel = document.querySelector("#signal-panel");
     const signalAction = document.querySelector("#signal-action");
@@ -1533,6 +1534,16 @@
       const top = Math.max(118, Math.min(height - 96, baseY - 54));
       giftStage.style.top = `${top}px`;
       giftStage.style.width = `${Math.min(width - 28, Math.max(300, treeHeight * .58 + 110))}px`;
+      const artMatrix = giftPileArt.getScreenCTM();
+      giftButtons.forEach((button, index) => {
+        const bodyFrontPoint = giftPileArt.createSVGPoint();
+        bodyFrontPoint.x = 0;
+        bodyFrontPoint.y = index === 1 ? 78 : 85;
+        const bodyFrontY = bodyFrontPoint.matrixTransform(artMatrix).y;
+        const buttonTop = button.getBoundingClientRect().top;
+        const lidHeight = parseFloat(window.getComputedStyle(button.querySelector(".gift-box-lid")).height);
+        button.querySelector(".gift-box-lid").style.top = `${bodyFrontY - buttonTop - lidHeight}px`;
+      });
       invitation.style.setProperty("--card-start-y", `${top + 44 - height / 2}px`);
       giftOrderNote.style.top = `${Math.max(84, top - 29)}px`;
     }
