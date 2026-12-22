@@ -1345,7 +1345,7 @@
     const treeRevealFireworkIntervalMs = 1600;
     const promptDelayAfterCardMs = 1200;
     const superFireworksLaunchDurationMs = 9000;
-    const superFireworksDisplayDurationMs = 10000;
+    const superFireworksDisplayDurationMs = 12000;
     const superFireworkIntervalMs = 900;
     const invitationParams = new URLSearchParams(window.location.search);
     const inviteeName = (invitationParams.get("to") || "").trim().slice(0, 28);
@@ -2507,8 +2507,8 @@
             ["#ffad57", "#fff0bc"]
           ];
       const palette = palettes[Math.floor(Math.random() * palettes.length)];
-      if (rocket.isSuper) {
-        const name = fireworksNames[nextFireworkNameIndex % fireworksNames.length];
+      if (rocket.isSuper && nextFireworkNameIndex < fireworksNames.length) {
+        const name = fireworksNames[nextFireworkNameIndex];
         nextFireworkNameIndex++;
         fireworkNameBursts.push({
           text: name,
